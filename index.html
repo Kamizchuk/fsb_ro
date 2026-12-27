@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Справочник ГИБДД | Россия Онлайн</title>
+  <title>Справочник ФСБ | Россия Онлайн</title>
   <script src="https://cdn.tailwindcss.com"></script>
   <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
   <script>
@@ -12,7 +12,12 @@
       theme: {
         extend: {
           colors: {
-            police: { DEFAULT: '#1e3a8a', dark: '#0f172a', accent: '#3b82f6', gold: '#eab308' }
+            fsb: {
+              dark: '#09090b',
+              panel: '#18181b',
+              accent: '#991b1b',
+              gold: '#d97706'
+            }
           }
         }
       }
@@ -20,51 +25,60 @@
   </script>
   <style>
     ::-webkit-scrollbar { width: 8px; }
-    ::-webkit-scrollbar-track { background: #0f172a; }
-    ::-webkit-scrollbar-thumb { background: #2563eb; border-radius: 4px; }
-    ::-webkit-scrollbar-thumb:hover { background: #3b82f6; }
-    .fav-btn.active { color: #facc15; text-shadow: 0 0 10px rgba(250, 204, 21, 0.5); transform: scale(1.1); }
-    mark { background: rgba(234, 179, 8, 0.28); color: #fef08a; padding: 0 2px; border-radius: 3px; }
-    .on { background: #2563eb !important; color: #fff !important; border-color: #60a5fa !important; }
-    .badge mark { color: #fef08a; }
+    ::-webkit-scrollbar-track { background: #09090b; }
+    ::-webkit-scrollbar-thumb { background: #991b1b; border-radius: 4px; }
+    ::-webkit-scrollbar-thumb:hover { background: #b91c1c; }
+    .fav-btn.active { color: #f59e0b; text-shadow: 0 0 10px rgba(245, 158, 11, 0.6); transform: scale(1.1); }
+    mark { background: rgba(245, 158, 11, 0.35); color: #fef3c7; border-radius: 2px; padding: 0 2px; }
   </style>
 </head>
-<body class="bg-slate-900 text-slate-100 min-h-screen font-sans flex flex-col">
+<body class="bg-zinc-950 text-zinc-100 min-h-screen font-sans flex flex-col">
 
   <!-- Toast-уведомление -->
-  <div id="toast" class="fixed bottom-5 right-5 z-[100] hidden bg-slate-950 border border-blue-500/60 text-slate-100 px-4 py-2.5 rounded-xl shadow-2xl text-sm font-medium flex items-center gap-2">
-    <i class="fa-solid fa-check-circle text-blue-400"></i>
+  <div id="toast" class="fixed bottom-5 right-5 z-[100] hidden bg-zinc-900 border border-amber-500/60 text-zinc-100 px-4 py-2.5 rounded-xl shadow-2xl text-sm flex items-center gap-2">
+    <i class="fa-solid fa-circle-check text-amber-400"></i>
     <span id="toastText">Скопировано</span>
   </div>
 
   <!-- Навбар -->
-  <header class="bg-slate-950/95 backdrop-blur border-b border-blue-900/40 sticky top-0 z-50 shadow-lg">
+  <header class="bg-black/95 border-b border-red-900/50 sticky top-0 z-50 shadow-xl backdrop-blur">
     <div class="max-w-7xl mx-auto px-4 py-3 flex flex-wrap items-center justify-between gap-3">
-      
-      <!-- Логотип -->
-      <div onclick="switchTab('main')" class="flex items-center gap-3 cursor-pointer group" title="Вернуться на Главную">
-        <div class="w-10 h-10 rounded-lg bg-gradient-to-br from-blue-600 to-blue-900 border border-blue-400/40 flex items-center justify-center text-white shadow-md shadow-blue-950/60 group-hover:from-blue-500 transition">
+      <div onclick="switchTab('main')" class="flex items-center gap-3 cursor-pointer group">
+        <div class="w-10 h-10 rounded-lg bg-gradient-to-br from-red-800 to-red-950 border border-amber-500/40 flex items-center justify-center text-amber-400 shadow-lg group-hover:from-red-700 transition">
           <i class="fa-solid fa-shield-halved text-xl"></i>
         </div>
         <div>
-          <h1 class="text-lg md:text-xl font-bold tracking-wider text-white uppercase flex items-center gap-2 group-hover:text-blue-400 transition">
-            СПРАВОЧНИК ГИБДД
-            <span class="text-[10px] font-bold px-1.5 py-0.5 rounded bg-blue-950 text-blue-300 border border-blue-700/70">РО</span>
-          </h1>
-          <p class="text-[11px] text-slate-400">Госавтоинспекция • ПДД, КоАП, УК, УПК</p>
+          <h1 class="text-lg font-bold tracking-wider text-white uppercase leading-tight group-hover:text-amber-400 transition">Справочник ФСБ</h1>
+          <p class="text-[11px] text-zinc-400 tracking-wide">Россия Онлайн • Актуальная база (УК 70–173)</p>
         </div>
       </div>
 
-      <!-- Навигация -->
-      <nav class="flex flex-wrap items-center gap-1.5 text-xs md:text-sm font-medium">
-        <button onclick="switchTab('main')" id="tab-main" class="tab-btn active px-3 py-1.5 rounded-lg transition bg-blue-600 text-white"><i class="fa-solid fa-magnifying-glass mr-1.5"></i>Главная</button>
-        <button onclick="switchTab('memo')" id="tab-memo" class="tab-btn px-3 py-1.5 rounded-lg transition hover:bg-slate-800 text-slate-300"><i class="fa-solid fa-table-list mr-1.5 text-cyan-400"></i>ПДД ⇄ КоАП</button>
-        <button onclick="switchTab('koap')" id="tab-koap" class="tab-btn px-3 py-1.5 rounded-lg transition hover:bg-slate-800 text-slate-300"><i class="fa-solid fa-book-bookmark mr-1.5 text-blue-400"></i>КоАП</button>
-        <button onclick="switchTab('uk')" id="tab-uk" class="tab-btn px-3 py-1.5 rounded-lg transition hover:bg-slate-800 text-slate-300"><i class="fa-solid fa-gavel mr-1.5 text-amber-400"></i>УК РО</button>
-        <button onclick="switchTab('pdd')" id="tab-pdd" class="tab-btn px-3 py-1.5 rounded-lg transition hover:bg-slate-800 text-slate-300"><i class="fa-solid fa-car mr-1.5 text-emerald-400"></i>ПоПДД</button>
-        <button onclick="switchTab('procedure')" id="tab-procedure" class="tab-btn px-3 py-1.5 rounded-lg transition hover:bg-slate-800 text-slate-300"><i class="fa-solid fa-handcuffs mr-1.5 text-red-400"></i>Процессуалка</button>
-        <button id="compactBtn" onclick="toggleCompactMode()" class="px-3 py-1.5 rounded-lg border border-slate-700 text-slate-300 hover:bg-slate-800 transition">Кратко</button>
+      <nav class="flex flex-wrap items-center gap-1.5 text-sm font-medium">
+        <button onclick="switchTab('main')" id="tab-main" class="tab-btn active px-3 py-1.5 rounded-lg transition bg-red-800 text-white"><i class="fa-solid fa-magnifying-glass mr-1.5"></i>Главная</button>
+        <button onclick="switchTab('actions')" id="tab-actions" class="tab-btn px-3 py-1.5 rounded-lg transition hover:bg-zinc-800 text-zinc-300"><i class="fa-solid fa-scale-balanced mr-1.5"></i>Основания</button>
+        <button onclick="switchTab('uk')" id="tab-uk" class="tab-btn px-3 py-1.5 rounded-lg transition hover:bg-zinc-800 text-zinc-300"><i class="fa-solid fa-gavel mr-1.5"></i>УК РО</button>
+        <button onclick="switchTab('koap')" id="tab-koap" class="tab-btn px-3 py-1.5 rounded-lg transition hover:bg-zinc-800 text-zinc-300"><i class="fa-solid fa-book-bookmark mr-1.5"></i>КоАП</button>
+        <button onclick="switchTab('upk')" id="tab-upk" class="tab-btn px-3 py-1.5 rounded-lg transition hover:bg-zinc-800 text-zinc-300"><i class="fa-solid fa-handcuffs mr-1.5"></i>Процессуалка</button>
       </nav>
+    </div>
+
+    <!-- Панель таймеров -->
+    <div class="bg-zinc-900/90 border-t border-zinc-800 px-4 py-1.5">
+      <div class="max-w-7xl mx-auto flex flex-wrap items-center justify-between gap-2 text-xs">
+        <div class="flex flex-wrap items-center gap-1.5">
+          <span class="text-zinc-400 mr-1"><i class="fa-regular fa-clock text-amber-400 mr-1"></i>Таймеры:</span>
+          <button onclick="startTimer('Адвокат (ответ)', 180)" class="px-2 py-0.5 rounded bg-zinc-800 hover:bg-red-900/60 border border-zinc-700 text-zinc-200 transition">Адвокат 3 мин</button>
+          <button onclick="startTimer('Адвокат (приезд)', 420)" class="px-2 py-0.5 rounded bg-zinc-800 hover:bg-red-900/60 border border-zinc-700 text-zinc-200 transition">Приезд 7 мин</button>
+          <button onclick="startTimer('Прокурор / начальство', 600)" class="px-2 py-0.5 rounded bg-zinc-800 hover:bg-red-900/60 border border-zinc-700 text-zinc-200 transition">Прокурор 10 мин</button>
+          <button onclick="startTimer('Звонок', 120)" class="px-2 py-0.5 rounded bg-zinc-800 hover:bg-red-900/60 border border-zinc-700 text-zinc-200 transition">Звонок 2 мин</button>
+          <button onclick="startTimer('Задержание (общ.)', 3600)" class="px-2 py-0.5 rounded bg-zinc-800 hover:bg-red-900/60 border border-zinc-700 text-zinc-200 transition">60 мин</button>
+          <button onclick="startTimer('Задержание (гос.)', 5400)" class="px-2 py-0.5 rounded bg-zinc-800 hover:bg-red-900/60 border border-zinc-700 text-zinc-200 transition">90 мин</button>
+        </div>
+        <div id="timerDisplay" class="hidden flex items-center gap-2 font-mono font-bold text-amber-400 bg-black/60 px-2.5 py-0.5 rounded border border-amber-500/40">
+          <span id="timerLabel">—</span>: <span id="timerTime">00:00</span>
+          <button onclick="stopTimer()" class="text-zinc-400 hover:text-red-400 ml-1" title="Остановить"><i class="fa-solid fa-xmark"></i></button>
+        </div>
+      </div>
     </div>
   </header>
 
@@ -72,727 +86,595 @@
 
     <!-- Вкладка 0: Главная -->
     <section id="content-main" class="tab-content block">
-      <div class="bg-gradient-to-b from-slate-800/90 to-slate-900/70 border border-blue-900/40 p-6 md:p-8 rounded-2xl mb-6 text-center shadow-xl">
-        <h2 class="text-2xl md:text-3xl font-bold text-white mb-2">Умный поиск по базе ГИБДД РО</h2>
-        <p class="text-slate-400 mb-5 text-sm max-w-2xl mx-auto">Ищет по таблице ПДД ⇄ КоАП, статьям КоАП, УК, ПоПДД и УПК. Понимает синонимы. Горячие клавиши: <kbd class="px-1.5 py-0.5 bg-slate-800 border border-slate-700 rounded text-[11px]">/</kbd> или <kbd class="px-1.5 py-0.5 bg-slate-800 border border-slate-700 rounded text-[11px]">Ctrl+K</kbd> — поиск, <kbd class="px-1.5 py-0.5 bg-slate-800 border border-slate-700 rounded text-[11px]">Esc</kbd> — очистить.</p>
+      <div class="bg-zinc-900/90 border border-zinc-800 p-6 md:p-8 rounded-2xl mb-6 text-center shadow-xl">
+        <h2 class="text-2xl md:text-3xl font-bold text-white mb-2">Поиск по актуальной законодательной базе РО</h2>
+        <p class="text-zinc-400 mb-5 text-sm max-w-2xl mx-auto">Сквозной поиск по УК РО (ст. 70–173), КоАП РО (Глава 9, 8.1, 18.7), УПК РО (ст. 51.1, 52, 101.1) и основаниям действий. Горячие клавиши: <kbd class="px-1.5 py-0.5 bg-zinc-800 rounded text-zinc-300 text-xs">/</kbd> или <kbd class="px-1.5 py-0.5 bg-zinc-800 rounded text-zinc-300 text-xs">Ctrl+K</kbd> — поиск, <kbd class="px-1.5 py-0.5 bg-zinc-800 rounded text-zinc-300 text-xs">Esc</kbd> — сброс.</p>
         <div class="relative max-w-3xl mx-auto">
-          <i class="fa-solid fa-magnifying-glass absolute left-4 top-3.5 text-blue-400 text-lg"></i>
-          <input type="text" id="globalSearch" oninput="performGlobalSearch()" placeholder="Например: запрет вождения, тонировка, опьянение, алкотестер, 16.5 эвакуация, 101.1..." class="w-full bg-slate-950 border-2 border-blue-900/60 text-slate-100 pl-12 pr-10 py-3 rounded-xl text-base md:text-lg focus:outline-none focus:border-blue-500 transition shadow-inner">
-          <button onclick="clearGlobalSearch()" id="clearSearchBtn" class="hidden absolute right-3.5 top-3.5 text-slate-400 hover:text-white">
-            <i class="fa-solid fa-xmark text-lg"></i>
-          </button>
+          <i class="fa-solid fa-magnifying-glass absolute left-4 top-3.5 text-amber-500 text-lg"></i>
+          <input type="text" id="globalSearch" oninput="performGlobalSearch()" placeholder="Например: 124 гостайна, 160 неповиновение, 51.1 маска, 155 штраф, 107 бронежилет..." class="w-full bg-black border-2 border-zinc-800 text-zinc-100 pl-12 pr-10 py-3 rounded-xl text-base md:text-lg focus:outline-none focus:border-red-700 transition shadow-inner">
+          <button onclick="clearGlobalSearch()" id="clearSearchBtn" class="hidden absolute right-3.5 top-3.5 text-zinc-400 hover:text-white"><i class="fa-solid fa-xmark text-lg"></i></button>
         </div>
 
-        <!-- Быстрые теги -->
-        <div class="flex flex-wrap justify-center gap-2 mt-4 max-w-4xl mx-auto">
-          <button onclick="quickSearch('Запрет вождения')" class="text-xs bg-slate-950 hover:bg-blue-950 text-slate-200 border border-slate-700 hover:border-blue-500/60 px-3 py-1 rounded-full transition">🚫 Запрет вождения</button>
-          <button onclick="quickSearch('Опасное вождение')" class="text-xs bg-slate-950 hover:bg-blue-950 text-slate-200 border border-slate-700 hover:border-blue-500/60 px-3 py-1 rounded-full transition">🏎️ Опасное вождение</button>
-          <button onclick="quickSearch('Тонировка')" class="text-xs bg-slate-950 hover:bg-blue-950 text-slate-200 border border-slate-700 hover:border-blue-500/60 px-3 py-1 rounded-full transition">🕶️ Тонировка (8.29)</button>
-          <button onclick="quickSearch('Опьянение алкотестер')" class="text-xs bg-slate-950 hover:bg-blue-950 text-slate-200 border border-slate-700 hover:border-blue-500/60 px-3 py-1 rounded-full transition">🍺 Опьянение / Алкотестер</button>
-          <button onclick="quickSearch('Эвакуация 16.5')" class="text-xs bg-slate-950 hover:bg-blue-950 text-slate-200 border border-slate-700 hover:border-blue-500/60 px-3 py-1 rounded-full transition">🛻 Эвакуация ТС (16.5)</button>
-          <button onclick="quickSearch('101.1 неуплата штрафа')" class="text-xs bg-slate-950 hover:bg-blue-950 text-slate-200 border border-slate-700 hover:border-blue-500/60 px-3 py-1 rounded-full transition">💸 Неуплата штрафа (101.1)</button>
-          <button onclick="quickSearch('51 52 задержание')" class="text-xs bg-slate-950 hover:bg-blue-950 text-slate-200 border border-slate-700 hover:border-blue-500/60 px-3 py-1 rounded-full transition">👮 Порядок задержания</button>
+        <div class="flex flex-wrap justify-center gap-2 mt-4 max-w-3xl mx-auto">
+          <button onclick="quickSearch('124')" class="text-xs bg-black/80 hover:bg-red-900/50 text-zinc-300 border border-zinc-700 px-3 py-1 rounded-full transition">🔒 Гостайна (124–125 УК)</button>
+          <button onclick="quickSearch('160')" class="text-xs bg-black/80 hover:bg-red-900/50 text-zinc-300 border border-zinc-700 px-3 py-1 rounded-full transition">⛔ Неповиновение ФСБ (160 ч.2)</button>
+          <button onclick="quickSearch('107')" class="text-xs bg-black/80 hover:bg-red-900/50 text-zinc-300 border border-zinc-700 px-3 py-1 rounded-full transition">🦺 Оружие / бронежилет (107)</button>
+          <button onclick="quickSearch('118')" class="text-xs bg-black/80 hover:bg-red-900/50 text-zinc-300 border border-zinc-700 px-3 py-1 rounded-full transition">🚁 Дроны / воздух (118 УК / 8.1 КоАП)</button>
+          <button onclick="quickSearch('155')" class="text-xs bg-black/80 hover:bg-red-900/50 text-zinc-300 border border-zinc-700 px-3 py-1 rounded-full transition">💸 Неуплата штрафа (155 УК)</button>
+          <button onclick="quickSearch('51.1')" class="text-xs bg-black/80 hover:bg-red-900/50 text-zinc-300 border border-zinc-700 px-3 py-1 rounded-full transition">🎭 Установка личности (51.1 УПК)</button>
+          <button onclick="quickSearch('106')" class="text-xs bg-black/80 hover:bg-red-900/50 text-zinc-300 border border-zinc-700 px-3 py-1 rounded-full transition">🏛 Режимный объект (106 УК)</button>
         </div>
       </div>
 
-      <!-- Результаты поиска -->
       <div id="globalSearchResults" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4 hidden mb-8"></div>
-      <div id="globalSearchEmpty" class="text-center text-slate-500 py-10 hidden mb-8">
+      <div id="globalSearchEmpty" class="text-center text-zinc-500 py-10 hidden mb-8">
         <i class="fa-solid fa-folder-open text-4xl mb-3 opacity-50"></i>
-        <p>Ничего не найдено. Попробуйте изменить запрос.</p>
+        <p>Ничего не найдено. Попробуйте другой номер статьи или ключевое слово.</p>
       </div>
 
-      <!-- Избранное -->
       <div id="favoritesSection" class="mb-8">
-        <h2 class="text-lg font-bold text-white mb-4 flex items-center gap-2"><i class="fa-solid fa-star text-amber-400"></i> Избранные карточки</h2>
+        <h2 class="text-xl font-bold text-white mb-4 flex items-center gap-2"><i class="fa-solid fa-star text-amber-400"></i> Избранные статьи</h2>
         <div id="favoritesGrid" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4"></div>
-        <p id="favoritesEmpty" class="text-sm text-slate-500 italic mt-2">Нажмите на звёздочку в углу любой карточки, чтобы закрепить её здесь.</p>
+        <p id="favoritesEmpty" class="text-sm text-zinc-500 italic mt-2">Нажмите на звёздочку в углу любой карточки, чтобы закрепить её здесь.</p>
       </div>
     </section>
 
-    <!-- Вкладка 1: Таблица ПДД ⇄ КоАП -->
-    <section id="content-memo" class="tab-content hidden">
-      <div class="mb-5">
-        <h2 class="text-2xl font-bold text-white"><i class="fa-solid fa-table-list text-cyan-400 mr-2"></i>Таблица соответствия: ПДД ⇄ КоАП РО</h2>
-        <p class="text-sm text-slate-400 mt-1">Умный поиск работает по статьям ПДД, сути нарушения, синонимам и санкциям КоАП.</p>
+    <!-- Вкладка 1: Основания действий -->
+    <section id="content-actions" class="tab-content hidden">
+      <div class="mb-6">
+        <h2 class="text-2xl font-bold text-white"><i class="fa-solid fa-scale-balanced text-amber-500 mr-2"></i>Основания действий сотрудника</h2>
+        <p class="text-sm text-zinc-400 mt-1">Быстрая подсказка: на основании какой статьи нового УК / УПК / КоАП выполняется конкретное действие.</p>
       </div>
-
-      <div class="grid grid-cols-1 md:grid-cols-3 gap-3 mb-5">
-        <div class="md:col-span-2 relative">
-          <i class="fa-solid fa-magnifying-glass absolute left-3.5 top-3 text-cyan-400"></i>
-          <input type="text" id="memoSearchInput" oninput="filterMemoTable()" placeholder="Например: Запрет вождения, тонировка, опасное вождение, встречка, 8.29..." class="w-full bg-slate-800 border border-slate-700 text-slate-100 pl-10 pr-4 py-2.5 rounded-xl text-sm focus:outline-none focus:border-cyan-500">
-        </div>
-        <select id="memoChapterSelect" onchange="filterMemoTable()" class="bg-slate-800 border border-slate-700 text-slate-100 px-3 py-2.5 rounded-xl text-sm focus:outline-none focus:border-cyan-500">
-          <option value="all">Все главы ПДД (I – XV)</option>
-          <option value="ch1">Глава I. Общие положения</option>
-          <option value="ch2">Глава II. Обязанности водителей и пассажиров</option>
-          <option value="ch3">Глава III. Спецсигналы и свет</option>
-          <option value="ch4">Глава IV. Пешеходы и велосипедисты</option>
-          <option value="ch5">Глава V. Сигналы светофора</option>
-          <option value="ch6">Глава VI. Маневрирование</option>
-          <option value="ch7">Глава VII. Расположение ТС</option>
-          <option value="ch8">Глава VIII. Скорость движения</option>
-          <option value="ch9">Глава IX. Обгон и разъезд</option>
-          <option value="ch10">Глава X. Остановка и стоянка</option>
-          <option value="ch11">Глава XI. Проезд перекрестков</option>
-          <option value="ch12">Глава XII. Автомагистрали и жилые зоны</option>
-          <option value="ch13">Глава XIII. Технические требования и тонировка</option>
-          <option value="ch14">Глава XIV. Переходы и автобусные полосы</option>
-          <option value="ch15">Глава XV. Организация движения</option>
-        </select>
-      </div>
-
-      <div class="bg-slate-800/80 border border-slate-700 rounded-2xl overflow-hidden shadow-lg">
-        <div class="overflow-x-auto">
-          <table class="w-full text-left border-collapse">
-            <thead>
-              <tr class="bg-slate-950/80 text-slate-400 text-xs uppercase border-b border-slate-700">
-                <th class="py-3.5 px-4 w-[16%]">Статья ПДД</th>
-                <th class="py-3.5 px-4 w-[42%]">Суть нормы / Нарушение</th>
-                <th class="py-3.5 px-4 w-[38%]">Статья КоАП РО и наказание</th>
-                <th class="py-3.5 px-2 w-[4%]"></th>
-              </tr>
-            </thead>
-            <tbody id="memoTableBody" class="divide-y divide-slate-700/60 text-sm"></tbody>
-          </table>
-        </div>
-        <div id="memoNoResults" class="hidden text-center py-10 text-slate-400">Ничего не найдено по вашему запросу.</div>
-      </div>
+      <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4" id="actionsGrid"></div>
     </section>
 
-    <!-- Вкладка 2: КоАП -->
-    <section id="content-koap" class="tab-content hidden">
-      <div class="mb-4">
-        <h2 class="text-2xl font-bold text-white"><i class="fa-solid fa-book-bookmark text-blue-400 mr-2"></i>Кодекс об административных правонарушениях (КоАП РО)</h2>
-        <p class="text-xs text-slate-400 mt-1">Дорожные статьи, опьянение, тонировка, эвакуация (ст. 16.5) и общие составы.</p>
-      </div>
-
-      <div class="flex flex-wrap items-center gap-2 mb-5">
-        <button onclick="setKoapFilter('all')" data-koap-filter="all" class="koap-filter-btn on px-3 py-1.5 rounded-lg text-xs font-semibold bg-slate-900 text-slate-300 border border-slate-700 transition">Все</button>
-        <button onclick="setKoapFilter('pdd')" data-koap-filter="pdd" class="koap-filter-btn px-3 py-1.5 rounded-lg text-xs font-semibold bg-slate-900 text-slate-300 border border-slate-700 hover:bg-slate-800 transition">Глава 8 (ПДД)</button>
-        <button onclick="setKoapFilter('evac')" data-koap-filter="evac" class="koap-filter-btn px-3 py-1.5 rounded-lg text-xs font-semibold bg-slate-900 text-slate-300 border border-slate-700 hover:bg-slate-800 transition">Эвакуация (16.5)</button>
-        <button onclick="setKoapFilter('depr')" data-koap-filter="depr" class="koap-filter-btn px-3 py-1.5 rounded-lg text-xs font-semibold bg-slate-900 text-slate-300 border border-slate-700 hover:bg-slate-800 transition">Лишение прав</button>
-        <button onclick="setKoapFilter('arrest')" data-koap-filter="arrest" class="koap-filter-btn px-3 py-1.5 rounded-lg text-xs font-semibold bg-slate-900 text-slate-300 border border-slate-700 hover:bg-slate-800 transition">Арестные</button>
-      </div>
-
-      <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4" id="koapGrid"></div>
-    </section>
-
-    <!-- Вкладка 3: УК РО -->
+    <!-- Вкладка 2: УК РО -->
     <section id="content-uk" class="tab-content hidden">
       <div class="mb-4">
-        <h2 class="text-2xl font-bold text-white"><i class="fa-solid fa-gavel text-amber-400 mr-2"></i>Уголовный кодекс РО</h2>
-        <p class="text-xs text-slate-400 mt-1">Красный кружок — судимость (с ★★★★).</p>
+        <h2 class="text-2xl font-bold text-white"><i class="fa-solid fa-gavel text-amber-500 mr-2"></i>Уголовный кодекс РО (новая редакция, ст. 70–173)</h2>
+        <p class="text-xs text-zinc-400 mt-1">Юрисдикции (ст. 14 УК): <span class="text-sky-400 font-bold">[Р]</span> Региональная • <span class="text-purple-400 font-bold">[Ф]</span> Федеральная • <span class="text-emerald-400 font-bold">[В]</span> Военная. Судимость (красный кружок) возникает с ★★★★ (ст. 68 ч.3), досрочное снятие — <b>250 000 ₽</b> (ст. 68 ч.5). Залог (ст. 65): ★–★★ (<b>50 000 ₽</b>), ★★★ (<b>75 000 ₽</b>).</p>
       </div>
 
-      <div class="flex flex-wrap items-center gap-2 mb-5">
-        <button onclick="setUkFilter('all')" data-uk-filter="all" class="uk-filter-btn on px-3 py-1.5 rounded-lg text-xs font-semibold bg-slate-900 text-slate-300 border border-slate-700 transition">Все</button>
-        <button onclick="setUkFilter('sud')" data-uk-filter="sud" class="uk-filter-btn px-3 py-1.5 rounded-lg text-xs font-semibold bg-slate-900 text-slate-300 border border-slate-700 hover:bg-slate-800 transition"><span style="color:#dc2626">●</span> С судимостью (★★★★+)</button>
-        <button onclick="setUkFilter('bail')" data-uk-filter="bail" class="uk-filter-btn px-3 py-1.5 rounded-lg text-xs font-semibold bg-slate-900 text-slate-300 border border-slate-700 hover:bg-slate-800 transition">Без судимости (★–★★★)</button>
-        <button onclick="setUkFilter('fine')" data-uk-filter="fine" class="uk-filter-btn px-3 py-1.5 rounded-lg text-xs font-semibold bg-slate-900 text-slate-300 border border-slate-700 hover:bg-slate-800 transition">Есть штраф</button>
+      <!-- Фильтры юрисдикций УК -->
+      <div class="flex flex-wrap gap-2 mb-5">
+        <button onclick="setUkFilter('all')" id="ukf-all" class="ukf-btn px-3 py-1.5 rounded-lg text-xs font-bold bg-red-800 text-white border border-red-700 transition">Все статьи</button>
+        <button onclick="setUkFilter('fsb')" id="ukf-fsb" class="ukf-btn px-3 py-1.5 rounded-lg text-xs font-bold bg-zinc-900 text-zinc-300 border border-zinc-700 hover:border-amber-500 transition">Рабочий ФСБ ([Ф] + [Р/Ф])</button>
+        <button onclick="setUkFilter('F')" id="ukf-F" class="ukf-btn px-3 py-1.5 rounded-lg text-xs font-bold bg-zinc-900 text-purple-300 border border-zinc-700 hover:border-purple-500 transition">Только [Ф]</button>
+        <button onclick="setUkFilter('RF')" id="ukf-RF" class="ukf-btn px-3 py-1.5 rounded-lg text-xs font-bold bg-zinc-900 text-sky-300 border border-zinc-700 hover:border-sky-500 transition">Только [Р/Ф]</button>
+        <button onclick="setUkFilter('V')" id="ukf-V" class="ukf-btn px-3 py-1.5 rounded-lg text-xs font-bold bg-zinc-900 text-emerald-300 border border-zinc-700 hover:border-emerald-500 transition">[В] Военные</button>
+        <button onclick="setUkFilter('sud')" id="ukf-sud" class="ukf-btn px-3 py-1.5 rounded-lg text-xs font-bold bg-zinc-900 text-red-300 border border-zinc-700 hover:border-red-500 transition">С судимостью (★★★★+)</button>
+        <button onclick="setUkFilter('bail')" id="ukf-bail" class="ukf-btn px-3 py-1.5 rounded-lg text-xs font-bold bg-zinc-900 text-amber-300 border border-zinc-700 hover:border-amber-500 transition">Есть залог (★–★★★)</button>
       </div>
 
       <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4" id="ukGrid"></div>
     </section>
 
-    <!-- Вкладка 4: ПоПДД -->
-    <section id="content-pdd" class="tab-content hidden">
-      <div class="mb-6">
-        <h2 class="text-2xl font-bold text-white"><i class="fa-solid fa-car text-emerald-400 mr-2"></i>Постановление о ПДД РО</h2>
-        <p class="text-sm text-slate-400 mt-1">Обязанности водителей, технические регламенты, скоростной режим и правила перекрытий.</p>
+    <!-- Вкладка 3: КоАП РО -->
+    <section id="content-koap" class="tab-content hidden">
+      <div class="mb-4">
+        <h2 class="text-2xl font-bold text-white"><i class="fa-solid fa-book-bookmark text-blue-400 mr-2"></i>Кодекс об административных правонарушениях (новая редакция)</h2>
+        <p class="text-xs text-zinc-400 mt-1">Дорожная глава — <b>Глава 9</b> (ст. 9.1–9.28). Воздух и дроны — <b>ст. 8.1</b>. Задержание/эвакуация ТС — <b>ст. 18.7</b>. Залог за арест — <b>4 000 ₽/сут</b> (ст. 4.3).</p>
       </div>
-      <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4" id="pddGrid"></div>
+      <div class="flex flex-wrap gap-2 mb-5">
+        <button onclick="setKoapFilter('all')" id="kf-all" class="kf-btn px-3 py-1.5 rounded-lg text-xs font-bold bg-blue-800 text-white border border-blue-700 transition">Все</button>
+        <button onclick="setKoapFilter('nonpdd')" id="kf-nonpdd" class="kf-btn px-3 py-1.5 rounded-lg text-xs font-bold bg-zinc-900 text-zinc-300 border border-zinc-700 hover:border-blue-500 transition">Без Главы 9 (общие / ФСБ)</button>
+        <button onclick="setKoapFilter('pdd')" id="kf-pdd" class="kf-btn px-3 py-1.5 rounded-lg text-xs font-bold bg-zinc-900 text-zinc-300 border border-zinc-700 hover:border-blue-500 transition">Глава 9 (ПДД)</button>
+        <button onclick="setKoapFilter('arrest')" id="kf-arrest" class="kf-btn px-3 py-1.5 rounded-lg text-xs font-bold bg-zinc-900 text-red-300 border border-zinc-700 hover:border-red-500 transition">Арестные</button>
+      </div>
+      <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4" id="koapGrid"></div>
     </section>
 
-    <!-- Вкладка 5: Процессуалка -->
-    <section id="content-procedure" class="tab-content hidden space-y-6">
-      <div class="grid grid-cols-1 lg:grid-cols-2 gap-4">
-        <div class="bg-slate-950 p-5 rounded-2xl border border-red-900/50 shadow-md">
-          <div class="flex justify-between items-center mb-2">
-            <h3 class="font-bold text-red-400 text-sm"><i class="fa-solid fa-bullhorn mr-2"></i>Правило Миранды</h3>
-            <button onclick="copyById('phrase-miranda')" class="text-xs bg-slate-800 hover:bg-slate-700 text-slate-200 px-2.5 py-1 rounded transition font-bold"><i class="fa-solid fa-copy mr-1"></i>Копировать</button>
-          </div>
-          <p id="phrase-miranda" class="text-xs font-mono text-slate-300 leading-relaxed border-l-2 border-red-800 pl-3">«Вы можете давать показания и объяснения по поводу подозрений в нарушении уголовного кодекса, осознавая их использование в деле, либо отказаться от дачи объяснений и показаний. Вы можете воспользоваться помощью защитника и иметь свидание с ним наедине, воспользоваться телефонным звонком длительностью которого не должна превышать 2-х минут. Вы понимаете свои права?»</p>
+    <!-- Вкладка 4: Процессуалка (УПК РО) -->
+    <section id="content-upk" class="tab-content hidden space-y-6">
+      <!-- Правило Миранды -->
+      <div class="bg-black p-5 rounded-2xl border border-red-900/60 shadow-lg">
+        <div class="flex justify-between items-center mb-3 gap-2">
+          <h3 class="font-bold text-red-400 text-lg"><i class="fa-solid fa-bullhorn mr-2"></i>Правило Миранды (ст. 52 п. «г» УПК РО)</h3>
+          <button onclick="copyById('miranda-text')" class="text-xs bg-red-900/80 hover:bg-red-800 text-white px-3 py-1.5 rounded-lg transition font-bold shrink-0"><i class="fa-solid fa-copy mr-1"></i> Копировать</button>
         </div>
-
-        <div class="bg-slate-950 p-5 rounded-2xl border border-blue-900/50 shadow-md">
-          <div class="flex justify-between items-center mb-2">
-            <h3 class="font-bold text-blue-400 text-sm"><i class="fa-solid fa-id-badge mr-2"></i>Требование документов (ст. 2.1 ПоПДД)</h3>
-            <button onclick="copyById('phrase-docs')" class="text-xs bg-slate-800 hover:bg-slate-700 text-slate-200 px-2.5 py-1 rounded transition font-bold"><i class="fa-solid fa-copy mr-1"></i>Копировать</button>
-          </div>
-          <p id="phrase-docs" class="text-xs font-mono text-slate-300 leading-relaxed border-l-2 border-blue-700 pl-3">«Здравия желаю! Инспектор ГИБДД. На основании статьи 2.1 ПоПДД РО предъявите, пожалуйста, водительское удостоверение и медицинское заключение.»</p>
-        </div>
+        <p id="miranda-text" class="text-sm font-mono text-zinc-300 leading-relaxed border-l-2 border-red-800 pl-4">«Вы можете давать показания и объяснения по поводу подозрений в нарушении уголовного кодекса, осознавая их использование в деле, либо отказаться от дачи объяснений и показаний. Вы можете воспользоваться помощью защитника и иметь свидание с ним наедине, воспользоваться телефонным звонком длительностью не более 2-х минут, а также знакомиться с материалами дела, заявлять жалобы, ходатайства и отводы.»</p>
       </div>
 
-      <div>
-        <h2 class="text-2xl font-bold text-white"><i class="fa-solid fa-handcuffs text-red-400 mr-2"></i>УПК РО и Административное задержание</h2>
-        <p class="text-sm text-slate-400 mt-1">Порядок задержания (УПК и КоАП), субъекты, основания освобождения и тайминги.</p>
+      <!-- Чек-лист задержания -->
+      <div class="bg-zinc-900/90 border border-zinc-800 p-5 rounded-2xl">
+        <div class="flex justify-between items-center mb-3">
+          <h3 class="font-bold text-amber-400"><i class="fa-solid fa-list-check mr-2"></i>Чек-лист задержания (ст. 52 УПК РО)</h3>
+          <button onclick="resetChecklist()" class="text-xs bg-zinc-800 hover:bg-zinc-700 text-zinc-300 px-3 py-1 rounded-lg transition">Сбросить</button>
+        </div>
+        <div id="checklist" class="grid grid-cols-1 md:grid-cols-2 gap-2 text-sm text-zinc-300"></div>
+      </div>
+
+      <div class="mb-4">
+        <h2 class="text-2xl font-bold text-white"><i class="fa-solid fa-handcuffs text-red-500 mr-2"></i>УПК РО и процессуальные нормы</h2>
       </div>
       <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4" id="upkGrid"></div>
     </section>
 
   </main>
 
-  <!-- Кнопка Наверх -->
-  <button id="scrollTopBtn" onclick="window.scrollTo({top:0, behavior:'smooth'})" class="hidden fixed bottom-5 left-5 z-40 w-10 h-10 rounded-full bg-slate-800/90 hover:bg-blue-600 text-white shadow-lg border border-slate-600/50 transition">
-    <i class="fa-solid fa-arrow-up"></i>
-  </button>
-
   <script>
-    // === СЛОВАРЬ СИНОНИМОВ ДЛЯ УМНОГО ПОИСКА ===
-    const SYNONYM_GROUPS = [
-      ['вождение', 'вождения', 'вождению', 'управление', 'управления', 'управлять', 'эксплуатация', 'эксплуатации', 'езда', 'езды', 'движение', 'движения', 'рулем'],
-      ['запрет', 'запрещено', 'запрещается', 'запрещена', 'запреты', 'нельзя', 'недопустимо', 'ограничение'],
-      ['пьяный', 'опьянение', 'опьянения', 'алкоголь', 'алкотестер', 'наркотики', 'нетрезвый', 'освидетельствование'],
-      ['права', 'прав', 'удостоверение', 'ву', 'категория', 'категории', 'лишение'],
-      ['тонировка', 'тонировки', 'стекла', 'стекол', 'светопропускание', 'тауметр', 'пленка'],
-      ['штраф', 'штрафа', 'штрафы', 'штрафов', 'неуплата', 'оплата', 'уклонение'],
-      ['номера', 'номеров', 'знаки', 'грз', 'регистрационные'],
-      ['авария', 'дтп', 'происшествие', 'столкновение'],
-      ['стоянка', 'остановка', 'парковка', 'эвакуация', 'штрафстоянка'],
-      ['скорость', 'скорости', 'превышение', 'лимит', 'км/ч'],
-      ['медсправка', 'медицинское', 'заключение', 'справка', 'здоровье']
-    ];
-
-    function smartMatch(textToSearch, rawQuery) {
-      if (!rawQuery || !rawQuery.trim()) return true;
-      const haystack = textToSearch.toLowerCase().replace(/ё/g, 'е');
-      const cleanQuery = rawQuery.toLowerCase().replace(/ё/g, 'е').trim();
-      if (haystack.includes(cleanQuery)) return true;
-
-      const words = cleanQuery.split(/\s+/).filter(w => w.length >= 2 || /\d/.test(w));
-      if (words.length === 0) return true;
-
-      return words.every(word => {
-        if (haystack.includes(word)) return true;
-        for (const group of SYNONYM_GROUPS) {
-          const inGroup = group.some(syn => syn.includes(word) || word.includes(syn.slice(0, 4)));
-          if (inGroup) return group.some(syn => haystack.includes(syn));
-        }
-        if (word.length >= 5) {
-          const stem = word.slice(0, -2);
-          if (haystack.includes(stem)) return true;
-        }
-        return false;
-      });
-    }
-
-    // === БАЗА ТАБЛИЦЫ СООТВЕТСТВИЯ ПДД ⇄ КОАП ===
-    const rawMemoData = [
-      { ch: "ch1", chTitle: "Глава I. Общие положения", art: "Ст. 1.1 – 1.2", desc: "Общие положения, базовые понятия и термины (водитель, ДТП, остановка, стоянка, обгон, парковка)", koap: "Технические нормы (без составов правонарушений)" },
-      { ch: "ch1", chTitle: "Глава I. Общие положения", art: "Ст. 1.3", desc: "Обязанность соблюдать ПДД, знаки, разметку, светофоры, распоряжения регулировщика", koap: "Ст. 8.8 (регулировщик, 2 000 ₽) / Ст. 8.11 (знаки и разметка, до 2 500–5 000 ₽) / Ст. 8.24–8.25" },
-      { ch: "ch1", chTitle: "Глава I. Общие положения", art: "Ст. 1.5 (п. 1–4)", desc: "Опасное вождение (запрет опасного вождения: подрезание при перестроении, несоблюдение дистанции, препятствование обгону, резкое торможение, хулиганство)", koap: "Ст. 8.4 КоАП — от 1 500 до 15 000 ₽ и/или лишение прав" },
-      { ch: "ch1", chTitle: "Глава I. Общие положения", art: "Ст. 1.5", desc: "Правостороннее движение ТС (запрет выезда на встречную сторону движения)", koap: "Ст. 8.10 ч.1 (до 3 500 ₽) / Ст. 8.11 ч.3 (до 5 000 ₽ / лишение прав)" },
-
-      { ch: "ch2", chTitle: "Глава II. Обязанности водителей и пассажиров", art: "Ст. 2.1 (а)", desc: "Обязанность иметь и передавать водительское удостоверение (права) сотрудникам ГИБДД/МВД (запрет вождения без прав)", koap: "Отказ передать права: Ст. 8.19 ч.2 (1 500–20 000 ₽). Вождение без прав вовсе: Ст. 8.5 (15 000–50 000 ₽ / арест до 20 сут.)" },
-      { ch: "ch2", chTitle: "Глава II. Обязанности водителей и пассажиров", art: "Ст. 2.1 (б)", desc: "Обязанность иметь и передавать медицинское заключение (медсправку) о физическом и психическом здоровье", koap: "Без мед. заключения: Ст. 8.3 ч.1–2 (до 3 000 / повторно до 10 000 ₽). Отказ предъявить: Ст. 8.19 ч.2 (1 500–20 000 ₽)" },
-      { ch: "ch2", chTitle: "Глава II. Обязанности водителей и пассажиров", art: "Ст. 2.1 (Прим.)", desc: "Категории прав (B, M, C, C1) и исключение для СИМ (самокаты, велосипеды)", koap: "Управление ТС без нужной категории: Ст. 8.5 ч.1 / Ст. 8.19 ч.2 — до 20 000–25 000 ₽" },
-      { ch: "ch2", chTitle: "Глава II. Обязанности водителей и пассажиров", art: "Ст. 2.2 (а)", desc: "Быть пристегнутым ремнем безопасности и не перевозить непристегнутых пассажиров", koap: "Ст. 8.19 ч.2 КоАП — от 1 500 до 20 000 ₽" },
-      { ch: "ch2", chTitle: "Глава II. Обязанности водителей и пассажиров", art: "Ст. 2.2 (б)", desc: "Обеспечить исправное техническое состояние ТС перед выездом и в пути (ст. 13.1)", koap: "Ст. 8.19 ч.2 КоАП — от 1 500 до 20 000 ₽" },
-      { ch: "ch2", chTitle: "Глава II. Обязанности водителей и пассажиров", art: "Ст. 2.2 (в)", desc: "Покинуть ТС по первому требованию должностного лица и не отходить далее чем на 15 метров", koap: "Ст. 8.19 ч.2 КоАП — от 1 500 до 20 000 ₽" },
-      { ch: "ch2", chTitle: "Глава II. Обязанности водителей и пассажиров", art: "Ст. 2.3", desc: "Обязанность проходить освидетельствование на алкогольное/наркотическое опьянение (алкотестер)", koap: "Ст. 8.28 ч.1–2 КоАП — 20 000–60 000 ₽, лишение прав или арест до 20 сут." },
-      { ch: "ch2", chTitle: "Глава II. Обязанности водителей и пассажиров", art: "Ст. 2.4 (а)", desc: "Запрет управления (запрет вождения) в состоянии опьянения, под лекарствами, в болезненном или утомленном состоянии", koap: "Опьянение: Ст. 8.27 (10 000–30 000 ₽ / арест до 20 сут. + лишение). Усталость/болезнь: Ст. 8.19 ч.2 (1 500–20 000 ₽)" },
-      { ch: "ch2", chTitle: "Глава II. Обязанности водителей и пассажиров", art: "Ст. 2.4 (б)", desc: "Запрет управления (запрет вождения) без медицинского заключения и/или нужной категории водительских прав", koap: "Без медзаключения: Ст. 8.3 ч.1 (до 3 000 ₽). Без категории прав: Ст. 8.5 ч.1 (15 000–25 000 ₽)" },
-      { ch: "ch2", chTitle: "Глава II. Обязанности водителей и пассажиров", art: "Ст. 2.4 (в)", desc: "Запрет употреблять алкоголь/наркотики после ДТП или после остановки полицией до освидетельствования", koap: "Ст. 8.19 ч.1 КоАП — от 10 000 до 30 000 ₽ и/или лишение прав" },
-      { ch: "ch2", chTitle: "Глава II. Обязанности водителей и пассажиров", art: "Ст. 2.5", desc: "Обязанность выполнять требования сотрудников ГИБДД и МВД по надзору за безопасностью движения", koap: "Неостановка ТС: Ст. 8.15 (10 000–30 000 ₽ / арест до 20 сут.). Иные требования: Ст. 8.19 ч.2 (1 500–20 000 ₽)" },
-      { ch: "ch2", chTitle: "Глава II. Обязанности водителей и пассажиров", art: "Ст. 2.6 (1)", desc: "Действия водителя при ДТП (не трогать ТС, включить аварийку, выставить знак, вызвать ДПС)", koap: "Оставление ДТП / невызов ДПС: Ст. 8.19 ч.2 (1 500–20 000 ₽). Невключение аварийки: Ст. 8.13 (до 2 500 ₽)" },
-      { ch: "ch2", chTitle: "Глава II. Обязанности водителей и пассажиров", art: "Ст. 2.6 (2–3)", desc: "Обязанности и запреты для пассажиров (ремень, мотошлем, запрет открывать двери на ходу и сидеть на бортах)", koap: "Пассажиру: Ст. 8.16 КоАП — предупреждение или штраф до 3 000 ₽" },
-
-      { ch: "ch3", chTitle: "Глава III. Специальные сигналы и свет", art: "Ст. 3.1 – 3.3", desc: "Приоритет спецтранспорта с синими маячками и сиреной; запрет обгона спецтранспорта и колонн", koap: "Не уступил спецтранспорту: Ст. 8.25 КоАП (1 500–20 000 ₽). Помеха колонне: Ст. 8.10 ч.3 (до 10 000 ₽ / лишение)" },
-      { ch: "ch3", chTitle: "Глава III. Специальные сигналы и свет", art: "Ст. 3.4 – 3.6", desc: "Желтые маячки; лимиты отступления от ПДД (скорость не более +80 км/ч, кроме погони)", koap: "Превышение лимита отступлений: Ст. 8.6 ч.3 / Ст. 8.25 — до 35 000 ₽ / лишение" },
-      { ch: "ch3", chTitle: "Глава III. Специальные сигналы и свет", art: "Ст. 3.7 – 3.9", desc: "Аварийная сигнализация, звуковые сигналы, ближний/дальний свет фар ночью и в тоннелях", koap: "Ст. 8.13 КоАП — предупреждение или штраф до 2 500 ₽" },
-
-      { ch: "ch4", chTitle: "Глава IV. Пешеходы и велосипедисты", art: "Ст. 4.1 – 4.4", desc: "Движение пешеходов по тротуарам и переходам, преимущество в жилой зоне", koap: "Ст. 8.16 КоАП — предупреждение или штраф до 3 000 ₽" },
-      { ch: "ch4", chTitle: "Глава IV. Пешеходы и велосипедисты", art: "Ст. 4.5 – 4.6", desc: "Правила движения велосипедистов (велодорожки, правый край проезжей части, обочина, тротуар)", koap: "Ст. 8.20 КоАП — от 1 500 до 8 000 ₽" },
-      { ch: "ch4", chTitle: "Глава IV. Пешеходы и велосипедисты", art: "Ст. 4.7 – 4.9", desc: "Обязанности пешеходов при переходе дороги и приближении спецтранспорта с сиреной", koap: "Ст. 8.16 КоАП — предупреждение или штраф до 3 000 ₽" },
-
-      { ch: "ch5", chTitle: "Глава V. Сигналы светофора", art: "Ст. 5.1 – 5.4", desc: "Значения сигналов светофора и доп. секций (запрет проезда на красный или желтый сигнал)", koap: "На перекрестке: Ст. 8.24 (1 500–25 000 ₽). Вне перекрестка: Ст. 8.25 (1 500–20 000 ₽)" },
-      { ch: "ch5", chTitle: "Глава V. Сигналы светофора", art: "Ст. 5.5 – 5.7", desc: "Пешеходные, велосипедные, реверсивные и бело-лунные (трамвайные) светофоры", koap: "Ст. 8.16 / Ст. 8.20 / Ст. 8.25 КоАП — от 1 500 до 20 000 ₽" },
-      { ch: "ch5", chTitle: "Глава V. Сигналы светофора", art: "Ст. 5.8", desc: "Светофорная сигнализация на железнодорожном переезде", koap: "Ст. 8.7 КоАП — 15 000 ₽ (при закрытом шлагбауме / приближающемся поезде)" },
-
-      { ch: "ch6", chTitle: "Глава VI. Маневрирование", art: "Ст. 6.1 – 6.2", desc: "Подача сигналов указателями поворота заблаговременно, безопасность начала маневра", koap: "Невключение поворотника: Ст. 8.13 (до 2 500 ₽). Создание помех при маневре: Ст. 8.22 (1 500–15 000 ₽ / лишение)" },
-      { ch: "ch6", chTitle: "Глава VI. Маневрирование", art: "Ст. 6.3 – 6.10", desc: "Выезд с прилегающей территории, перестроение, крайнее положение, полосы разгона и торможения", koap: "Ст. 8.22 КоАП — от 1 500 до 15 000 ₽ и/или лишение прав" },
-      { ch: "ch6", chTitle: "Глава VI. Маневрирование", art: "Ст. 6.11 – 6.12", desc: "Запрет разворота и движения задним ходом (переходы, тоннели, мосты, ж/д переезды, перекрестки)", koap: "Ст. 8.22 КоАП (на дороге) / Ст. 8.24 КоАП (на перекрестке) — от 1 500 до 25 000 ₽" },
-
-      { ch: "ch7", chTitle: "Глава VII. Расположение ТС", art: "Ст. 7.1 – 7.3", desc: "Полосы движения, запрет выезда на встречную полосу через сплошную и на 3-4 полосных дорогах", koap: "Ст. 8.10 ч.1 / Ст. 8.11 ч.1 / Ст. 8.21 КоАП — до 10 000 ₽ + эвакуация по ст. 16.5" },
-      { ch: "ch7", chTitle: "Глава VII. Расположение ТС", art: "Ст. 7.4 – 7.6", desc: "Движение ближе к правому краю, запрет занимать левые полосы при свободных правых", koap: "Ст. 8.10 ч.1 КоАП — до 3 500 ₽" },
-      { ch: "ch7", chTitle: "Глава VII. Расположение ТС", art: "Ст. 7.7", desc: "Запрет движения (запрет вождения) по разделительным полосам, обочинам, тротуарам, велодорожкам", koap: "По обочинам: Ст. 8.10 ч.1 (до 3 500 ₽). По тротуарам и велодорожкам: Ст. 8.10 ч.2 (до 5 000 ₽)" },
-      { ch: "ch7", chTitle: "Глава VII. Расположение ТС", art: "Ст. 7.8 – 7.9", desc: "Безопасная дистанция, боковой интервал, объезд островков безопасности справа", koap: "Ст. 8.10 ч.1 КоАП — до 3 500 ₽" },
-
-      { ch: "ch8", chTitle: "Глава VIII. Скорость движения", art: "Ст. 8.1", desc: "Выбор безопасной скорости и снижение скорости вплоть до остановки при опасности", koap: "Ст. 8.25 КоАП — от 1 500 до 20 000 ₽" },
-      { ch: "ch8", chTitle: "Глава VIII. Скорость движения", art: "Ст. 8.2 – 8.3", desc: "Скоростные лимиты РО: город — 100 км/ч, жилые зоны/дворы — 30 км/ч, трасса — 100 км/ч, автомагистраль — 120 км/ч", koap: ">20 км/ч: Ст. 8.6 ч.1 (до 10 000 ₽). >40 км/ч: Ст. 8.6 ч.2 (до 25 000 ₽). >60 км/ч: Ст. 8.6 ч.3 (до 35 000 ₽ / лишение)" },
-      { ch: "ch8", chTitle: "Глава VIII. Скорость движения", art: "Ст. 8.4", desc: "Запреты по скорости: превышение знаков, необоснованно малая скорость, резкое торможение", koap: "Опасное торможение: Ст. 8.4 (до 15 000 ₽ / лишение) / Иное: Ст. 8.25 (1 500–20 000 ₽)" },
-
-      { ch: "ch9", chTitle: "Глава IX. Обгон и встречный разъезд", art: "Ст. 9.1 – 9.4", desc: "Правила обгона, запрет препятствовать обгону, места где обгон запрещен (перекрестки, переходы, мосты, тоннели)", koap: "Ст. 8.10 ч.1 / Ст. 8.22 КоАП — от 1 500 до 15 000 ₽ и/или лишение прав" },
-      { ch: "ch9", chTitle: "Глава IX. Обгон и встречный разъезд", art: "Ст. 9.5 – 9.6", desc: "Обязанность тихоходов (<30 км/ч) пропустить ТС; встречный разъезд на уклонах", koap: "Ст. 8.10 ч.1 КоАП — до 3 500 ₽" },
-
-      { ch: "ch10", chTitle: "Глава X. Остановка и стоянка", art: "Ст. 10.1 – 10.2", desc: "Правила остановки и стоянки у правого края/обочины, параллельно в один ряд, по табличкам парковки", koap: "Обычная: Ст. 8.12 ч.1 (до 5 000 ₽). В местах остановки: Ст. 8.12 ч.2 (до 7 000 ₽) + эвакуация по Ст. 16.5" },
-      { ch: "ch10", chTitle: "Глава X. Остановка и стоянка", art: "Ст. 10.3 – 10.4", desc: "Запрет остановки и стоянки (мосты, переходы <5 м, инвалиды, служебные парковки госорганов, <15 м от остановок)", koap: "Ст. 8.12 ч.1–2 / Ст. 8.23 КоАП — до 10 000 ₽ + эвакуация на штрафстоянку (Ст. 16.5)" },
-      { ch: "ch10", chTitle: "Глава X. Остановка и стоянка", art: "Ст. 10.5 – 10.7", desc: "Запрет блокировать въезды/выезды со дворов, гаражей и парковок; открытие дверей", koap: "Ст. 8.12 ч.1–2 / Ст. 8.23 КоАП — до 10 000 ₽ + эвакуация по Ст. 16.5" },
-
-      { ch: "ch11", chTitle: "Глава XI. Проезд перекрестков", art: "Ст. 11.1", desc: "Обязанность уступить пешеходам и велосипедистам при повороте на перекрестке", koap: "Ст. 8.24 КоАП — от 1 500 до 25 000 ₽" },
-      { ch: "ch11", chTitle: "Глава XI. Проезд перекрестков", art: "Ст. 11.2", desc: "Запрет выезда на перекресток или разметку «вафельница» при образовавшемся заторе", koap: "Ст. 8.9 КоАП — до 2 500 ₽" },
-      { ch: "ch11", chTitle: "Глава XI. Проезд перекрестков", art: "Ст. 11.3 – 11.12", desc: "Проезд регулируемых и нерегулируемых перекрестков, кольцо, помеха справа", koap: "Ст. 8.24 КоАП — от 1 500 до 25 000 ₽" },
-
-      { ch: "ch12", chTitle: "Глава XII. Автомагистрали и жилые зоны", art: "Ст. 12.1 – 12.2", desc: "Запреты на автомагистралях (скорость <40 км/ч, грузовики >3.5 т далее 2-й полосы, задний ход, остановка вне парковок)", koap: "Пешеходы: Ст. 8.16 (3 000 ₽). Грузовики: Ст. 8.10 ч.1 (3 500 ₽). Задний ход/разворот: Ст. 8.22 (до 15 000 ₽ / лишение)" },
-      { ch: "ch12", chTitle: "Глава XII. Автомагистрали и жилые зоны", art: "Ст. 12.3 – 12.4", desc: "Движение в жилых и дворовых зонах (приоритет пешеходов, лимит 30 км/ч)", koap: "Водителю: Ст. 8.25 КоАП (1 500–20 000 ₽). Пешеходу: Ст. 8.16 КоАП (до 3 000 ₽)" },
-
-      { ch: "ch13", chTitle: "Глава XIII. Технические требования и тонировка", art: "Ст. 13.1 – 13.2", desc: "Запрет эксплуатации (запрет вождения) неисправного ТС: нет номеров, двигатель <50%, дым из-под капота, сдутая шина/колесо", koap: "Без номеров: Ст. 8.2 ч.1–3 (до 18 000 ₽ / лишение). Неисправности (дым/колесо): Ст. 8.19 ч.2 / Ст. 8.25 — до 20 000 ₽ + эвакуация (Ст. 16.5)" },
-      { ch: "ch13", chTitle: "Глава XIII. Технические требования и тонировка", art: "Ст. 13.3", desc: "Запрет эксплуатации ТС с тонировкой ветрового и передних боковых стекол ≤ 40% (замер тауметром)", koap: "Ст. 8.29 ч.1–2 КоАП — 5 000 ₽ (впервые) / 10 000 ₽ (повторно в течение недели)" },
-
-      { ch: "ch14", chTitle: "Глава XIV. Пешеходные переходы и автобусные полосы", art: "Ст. 14.1 – 14.5", desc: "Обязанность уступить пешеходам на переходах и у остановок маршрутного транспорта", koap: "Ст. 8.25 КоАП — от 1 500 до 20 000 ₽" },
-      { ch: "ch14", chTitle: "Глава XIV. Пешеходные переходы и автобусные полосы", art: "Ст. 14.6 – 14.7", desc: "Запрет движения по выделенной автобусной полосе (кроме такси); приоритет отъезжающего автобуса", koap: "Автобусная полоса: Ст. 8.11 ч.1 / Ст. 8.21 (до 10 000 ₽). Не уступил автобусу: Ст. 8.25 (1 500–20 000 ₽)" },
-
-      { ch: "ch15", chTitle: "Глава XV. Организация движения и полномочия ГИБДД", art: "Ст. 15.1 – 15.4", desc: "Право остановки ТС сотрудниками ГИБДД/МВД, применение мер при неподчинении", koap: "Невыполнение требования об остановке: Ст. 8.15 КоАП — от 10 000 до 30 000 ₽ или арест до 20 суток" },
-      { ch: "ch15", chTitle: "Глава XV. Организация движения и полномочия ГИБДД", art: "Ст. 15.9", desc: "Временная приостановка водительского удостоверения (запрет вождения до 12 часов постановлением Начальника ГИБДД)", koap: "Постановление Начальника / Зам. начальника ГИБДД (до 12 часов)" },
-      { ch: "ch15", chTitle: "Глава XV. Организация движения и полномочия ГИБДД", art: "Ст. 15.13 (15.14.4)", desc: "Запрет проезда на перекрытый участок дороги при проведении перекрытия ГИБДД/МВД", koap: "Ст. 8.25 КоАП (1 500–20 000 ₽) или Ст. 8.11 ч.1 (до 2 500 ₽)" },
-      { ch: "ch15", chTitle: "Глава XV. Организация движения и полномочия ГИБДД", art: "Ст. 15.18 – 15.19", desc: "Правила движения спецтранспорта с выдвижными камерами/радарами (маячки, крайняя правая полоса)", koap: "Нарушение спецмашиной: Ст. 8.10 / Ст. 8.21 КоАП — до 10 000 ₽" }
-    ];
-
-    // === БАЗА ДАННЫХ КОАП ===
-    const rawKoapData = [
-      { art: "5.4 ч.1", title: "Оскорбление (без публичности)", pen: "10 000 – 25 000 руб.", star: "★★", arr: "до 20 сут." },
-      { art: "5.4 ч.2", title: "Оскорбление (публично, в интернете)", pen: "12 000 – 28 000 руб.", star: "★★", arr: "до 20 сут." },
-      { art: "5.4 ч.3", title: "Оскорбление лица, замещающего госдолжность", pen: "90 000 – 130 000 руб.", star: "★★", arr: "до 20 сут." },
-      { art: "6.1", title: "Побои", pen: "20 000 – 50 000 руб.", star: "★★", arr: "до 20 сут." },
-      { art: "6.2", title: "Занятие проституцией", pen: "1 000 – 10 000 руб.", star: "★★", arr: "до 15 сут." },
-      { art: "6.3", title: "Пропаганда нетрадиционных отношений", pen: "25 000 – 100 000 руб.", star: "★★", arr: "до 20 сут." },
-      { art: "6.4", title: "Курение в общественных местах", pen: "5 000 – 15 000 руб.", star: "", arr: "" },
-      { art: "6.7", title: "Воспрепятствование оказанию медпомощи", pen: "10 000 – 30 000 руб.", star: "", arr: "" },
-      { art: "7.1", title: "Уничтожение или повреждение чужого имущества", pen: "3 000 – 15 000 руб.", star: "★", arr: "до 10 сут." },
-      { art: "7.2 ч.1", title: "Пользование объектами животного мира без лицензии", pen: "3 000 – 10 000 руб.", star: "", arr: "" },
-      { art: "7.2 ч.2", title: "Повторно без лицензии за неделю", pen: "5 000 – 15 000 руб.", star: "★", arr: "до 10 сут." },
-      { art: "8.1", title: "Управление ТС без регистрации", pen: "3 000 – 7 000 руб.", star: "", arr: "" },
-      { art: "8.2 ч.1", title: "Управление с нечитаемыми/нестандартными номерами", pen: "до 5 000 руб.", star: "", arr: "" },
-      { art: "8.2 ч.2", title: "Управление без номеров / видоизмененные номера", pen: "5 000 – 18 000 руб. / Лишение", star: "", arr: "" },
-      { art: "8.2 ч.3", title: "Управление ТС с устройствами скрытия номеров", pen: "Лишение прав", star: "", arr: "" },
-      { art: "8.3 ч.1", title: "Управление без мед. заключения (справки)", pen: "до 3 000 руб.", star: "", arr: "" },
-      { art: "8.3 ч.2", title: "Повторно без мед. заключения в течение недели", pen: "до 10 000 руб.", star: "", arr: "" },
-      { art: "8.3 ч.3", title: "Передача управления лицу без мед. заключения", pen: "до 15 000 руб.", star: "", arr: "" },
-      { art: "8.4", title: "Опасное вождение (запрет опасного вождения)", pen: "1 500 – 15 000 руб. / Лишение", star: "", arr: "" },
-      { art: "8.5 ч.1", title: "Управление ТС лицом без прав (или без нужной категории)", pen: "15 000 – 25 000 руб.", star: "", arr: "" },
-      { art: "8.5 ч.2", title: "Повторно без прав в течение недели", pen: "30 000 – 50 000 руб.", star: "★★", arr: "до 20 сут." },
-      { art: "8.5 ч.3", title: "Передача управления лицу без прав", pen: "50 000 руб.", star: "", arr: "" },
-      { art: "8.6 ч.1", title: "Превышение скорости на величину > 20 км/ч", pen: "до 10 000 руб.", star: "", arr: "" },
-      { art: "8.6 ч.2", title: "Превышение скорости на величину > 40 км/ч", pen: "до 25 000 руб.", star: "", arr: "" },
-      { art: "8.6 ч.3", title: "Превышение скорости на величину > 60 км/ч", pen: "до 35 000 руб. / Лишение", star: "", arr: "" },
-      { art: "8.7", title: "Нарушение правил движения через ж/д пути", pen: "15 000 руб.", star: "", arr: "" },
-      { art: "8.8", title: "Проезд на запрещающий жест регулировщика", pen: "2 000 руб.", star: "", arr: "" },
-      { art: "8.9", title: "Выезд на перекрёсток при заторе", pen: "до 2 500 руб.", star: "", arr: "" },
-      { art: "8.10 ч.1", title: "Нарушение расположения ТС, встречного разъезда, обочина", pen: "до 3 500 руб.", star: "", arr: "" },
-      { art: "8.10 ч.2", title: "Движение по тротуарам, велодорожкам", pen: "до 5 000 руб.", star: "", arr: "" },
-      { art: "8.10 ч.3", title: "Пересечение/помеха колонне", pen: "до 10 000 руб. / Лишение", star: "", arr: "" },
-      { art: "8.11 ч.1", title: "Несоблюдение знаков или разметки", pen: "до 2 500 руб.", star: "", arr: "" },
-      { art: "8.11 ч.2", title: "Поворот / разворот в нарушение знаков или разметки", pen: "до 3 000 руб.", star: "", arr: "" },
-      { art: "8.11 ч.3", title: "Выезд во встречном по односторонней дороге", pen: "до 5 000 руб. / Лишение", star: "", arr: "" },
-      { art: "8.12 ч.1", title: "Нарушение правил остановки или стоянки", pen: "до 5 000 руб.", star: "", arr: "" },
-      { art: "8.12 ч.2", title: "Остановка/стоянка в местах, отведенных для остановки", pen: "до 7 000 руб.", star: "", arr: "" },
-      { art: "8.13", title: "Нарушение пользования светом, аварийкой, звуковым сигналом", pen: "до 2 500 руб.", star: "", arr: "" },
-      { art: "8.14 ч.1", title: "ДТП с причинением лёгкого вреда", pen: "15 000 – 25 000 руб. / Лишение", star: "", arr: "" },
-      { art: "8.14 ч.2", title: "ДТП со средней тяжестью вреда здоровью", pen: "20 000 – 37 000 руб. / Лишение", star: "", arr: "" },
-      { art: "8.15", title: "Невыполнение требования об остановке ТС", pen: "10 000 – 30 000 руб.", star: "★★", arr: "до 20 сут." },
-      { art: "8.16", title: "Нарушение ПДД пешеходом или пассажиром", pen: "до 3 000 руб.", star: "", arr: "" },
-      { art: "8.17", title: "Запрет передвижения/стоянки ТС с 10+ неоплаченными штрафами", pen: "10 000 – 30 000 руб. (Эвакуация)", star: "", arr: "" },
-      { art: "8.19 ч.1", title: "Употребление алкоголя/наркотиков после ДТП или остановки", pen: "10 000 – 30 000 руб. / Лишение", star: "", arr: "" },
-      { art: "8.19 ч.2", title: "Нарушение обязанностей водителя (ремень, неисправность, отказ отдать ВУ)", pen: "1 500 – 20 000 руб.", star: "", arr: "" },
-      { art: "8.20", title: "Нарушение обязанностей велосипедистами", pen: "1 500 – 8 000 руб.", star: "", arr: "" },
-      { art: "8.21", title: "Нарушение расположения ТС (общее)", pen: "1 500 – 10 000 руб. (Эвакуация)", star: "", arr: "" },
-      { art: "8.22", title: "Нарушение правил обгона и маневрирования (общее)", pen: "1 500 – 15 000 руб. / Лишение", star: "", arr: "" },
-      { art: "8.23", title: "Нарушение остановки/стоянки (общее)", pen: "1 500 – 10 000 руб. (Эвакуация)", star: "", arr: "" },
-      { art: "8.24", title: "Нарушение правил проезда перекрёстков (общее)", pen: "1 500 – 25 000 руб.", star: "", arr: "" },
-      { art: "8.25", title: "Иные нарушения ПДД (непропуск пешеходов, спецтранспорта)", pen: "1 500 – 20 000 руб.", star: "", arr: "" },
-      { art: "8.26", title: "Незаконная перевозка грузов с поддельными накладными", pen: "10 000 – 30 000 руб.", star: "", arr: "" },
-      { art: "8.27 ч.1", title: "Управление ТС в состоянии опьянения (запрет пьяного вождения)", pen: "10 000 – 30 000 руб. / Лишение", star: "", arr: "" },
-      { art: "8.27 ч.2", title: "Передача управления лицу в состоянии опьянения", pen: "10 000 – 30 000 руб. / Лишение", star: "", arr: "" },
-      { art: "8.27 ч.3", title: "Управление в опьянении без прав", pen: "20 000 – 30 000 руб. + Лишение", star: "★★", arr: "до 20 сут." },
-      { art: "8.28 ч.1", title: "Отказ от медосвидетельствования на опьянение (алкотестера)", pen: "20 000 – 50 000 руб. / Лишение", star: "", arr: "" },
-      { art: "8.28 ч.2", title: "Отказ от освидетельствования водителем без прав", pen: "30 000 – 60 000 руб.", star: "★★", arr: "до 20 сут." },
-      { art: "8.29 ч.1", title: "Тонировка стекол ≤ 40% светопропускания", pen: "5 000 руб.", star: "", arr: "" },
-      { art: "8.29 ч.2", title: "Повторная тонировка ≤ 40% за неделю", pen: "10 000 руб.", star: "", arr: "" },
-      { art: "9.1 ч.1", title: "Невыполнение требований сенатора или депутата", pen: "35 000 – 55 000 руб.", star: "★★", arr: "до 15 сут." },
-      { art: "9.1 ч.2", title: "Несоблюдение сроков предоставления информации депутату/сенатору", pen: "30 000 – 70 000 руб.", star: "", arr: "" },
-      { art: "9.3 ч.1", title: "Оставление без рассмотрения частного определения суда", pen: "30 000 – 50 000 руб.", star: "", arr: "" },
-      { art: "9.3 ч.2", title: "Неисполнение частного определения суда / представления судьи", pen: "35 000 – 55 000 руб.", star: "", arr: "" },
-      { art: "9.4", title: "Неуважение к Федеральному Собранию", pen: "25 000 – 50 000 руб.", star: "★★", arr: "до 20 сут." },
-      { art: "9.6 ч.1", title: "Оскорбительное обращение госслужащего", pen: "20 000 – 200 000 руб.", star: "", arr: "" },
-      { art: "9.6 ч.2", title: "Несоблюдение внешнего вида госслужащим", pen: "10 000 – 100 000 руб.", star: "", arr: "" },
-      { art: "10.1", title: "Оскорбление представителя государственной власти", pen: "10 000 – 25 000 руб.", star: "★★", arr: "15 сут." },
-      { art: "10.4", title: "Неисполнение устного запроса прокурора/судьи/следователя", pen: "10 000 – 20 000 руб.", star: "", arr: "" },
-      { art: "10.5", title: "Заведомо ложный вызов специализированных служб", pen: "3 000 – 8 000 руб.", star: "", arr: "" },
-      { art: "10.6 ч.1", title: "Отказ от прохождения государственной проверки", pen: "20 000 – 40 000 руб.", star: "", arr: "" },
-      { art: "10.6 ч.2", title: "Неудовлетворительное прохождение гос. проверки", pen: "20 000 – 40 000 руб.", star: "", arr: "" },
-      { art: "10.7", title: "Незаконный отказ в доступе проверке здравоохранения", pen: "25 000 руб.", star: "", arr: "" },
-      { art: "10.8", title: "Неявка либо отказ свидетеля от дачи показаний", pen: "3 000 – 10 000 руб.", star: "", arr: "" },
-      { art: "11.1", title: "Мелкое хулиганство", pen: "5 000 – 20 000 руб.", star: "★★", arr: "до 15 сут." },
-      { art: "11.4 ч.1", title: "Нарушение комендантского часа при ЧП/ВП", pen: "до 20 000 руб.", star: "★★", arr: "до 20 сут." },
-      { art: "11.4 ч.2", title: "Участие в митинге/публичном мероприятии при ЧП/ВП", pen: "до 35 000 руб.", star: "★★", arr: "до 20 сут." },
-      { art: "11.4 ч.3", title: "Отказ предъявить паспорт в зоне ЧП/ВП", pen: "до 15 000 руб.", star: "★★", arr: "до 15 сут." },
-      { art: "11.7", title: "Обнажение оружия в общественных местах", pen: "10 000 – 20 000 руб.", star: "★★", arr: "до 15 сут." },
-      { art: "11.8", title: "Проникновение на закрытую территорию", pen: "50 000 – 80 000 руб.", star: "★★★", arr: "до 24 сут." },
-      { art: "16.5", title: "Задержание (эвакуация) транспортного средства", pen: "Перемещение на штрафстоянку", star: "", arr: "" }
-    ];
-
-    // === БАЗА ДАННЫХ УК ===
+    // === УК РО (НОВАЯ РЕДАКЦИЯ, ст. 70–173) ===
     const rawUkData = [
-      { art: "51 ч.1", title: "Убийство", pen: "50 мес", star: "★★★★★", sud: true },
-      { art: "51 ч.2", title: "Убийство с отягчающими", pen: "50 мес", star: "★★★★★", sud: true },
-      { art: "52", title: "Убийство при превышении обороны", pen: "30 мес", star: "★★★", sud: false },
-      { art: "54", title: "Тяжкий вред здоровью", pen: "50 мес", star: "★★★★★", sud: true },
-      { art: "55 ч.1", title: "Тяжкий вред при обороне", pen: "30 мес", star: "★★★", sud: false, fine: "35 000 – 60 000" },
-      { art: "55 ч.2", title: "Вред при задержании", pen: "30 мес", star: "★★★", sud: false, fine: "50 000" },
-      { art: "57", title: "Угроза убийством", pen: "30 мес", star: "★★★", sud: false, fine: "25 000 – 100 000" },
-      { art: "58", title: "Похищение человека", pen: "50 мес", star: "★★★★★", sud: true },
-      { art: "60 ч.1", title: "Клевета (без отягчающих)", pen: "—", star: "—", sud: false, fine: "5 000 – 30 000" },
-      { art: "60 ч.2", title: "Клевета по службе", pen: "20 мес", star: "★★", sud: false, fine: "20 000 – 100 000" },
-      { art: "64 ч.1", title: "Проникновение в жилище", pen: "30 мес", star: "★★★", sud: false, fine: "до 50 000" },
-      { art: "65 ч.1", title: "Кража", pen: "30 мес", star: "★★★", sud: false, fine: "до 50 000" },
-      { art: "65 ч.2", title: "Кража с проникновением", pen: "40 мес", star: "★★★★", sud: true, fine: "до 90 000" },
-      { art: "66 ч.1", title: "Грабеж", pen: "30 мес", star: "★★★", sud: false },
-      { art: "66.1", title: "Разбой", pen: "40 мес", star: "★★★★", sud: true },
-      { art: "67", title: "Неправомерное завладение ТС (Угон)", pen: "30 мес", star: "★★★", sud: false },
-      { art: "68", title: "Уничтожение имущества", pen: "30 мес", star: "★★★", sud: false, fine: "до 50 000" },
-      { art: "70", title: "Террористический акт", pen: "50 мес", star: "★★★★★", sud: true },
-      { art: "72 ч.1", title: "Создание банды", pen: "50 мес", star: "★★★★★", sud: true },
-      { art: "73", title: "Хулиганство с отягчающими", pen: "40 мес", star: "★★★★", sud: true, fine: "до 50 000" },
-      { art: "73.1", title: "Проникновение на режимный объект", pen: "40 мес", star: "★★★★", sud: true, fine: "80 000 – 150 000" },
-      { art: "74 ч.1", title: "Хранение оружия", pen: "40 мес", star: "★★★★", sud: true, fine: "50 000" },
-      { art: "74 ч.2", title: "Сбыт оружия", pen: "50 мес", star: "★★★★★", sud: true },
-      { art: "75 ч.1", title: "Наркотики (до 5 г)", pen: "30 мес", star: "★★★", sud: false, fine: "до 50 000" },
-      { art: "75 ч.2", title: "Наркотики в крупном размере", pen: "40 мес", star: "★★★★", sud: true },
-      { art: "77", title: "Жестокое обращение с животными", pen: "30 мес", star: "★★★", sud: false, fine: "50 000 – 75 000" },
-      { art: "78 ч.1", title: "ДТП с тяжким вредом здоровью", pen: "30 мес", star: "★★★", sud: false, fine: "до 60 000" },
-      { art: "78 ч.2", title: "ДТП со смертью человека", pen: "40 мес", star: "★★★★", sud: true },
-      { art: "78.1 ч.1", title: "Незаконная перевозка грузов по сговору", pen: "30 мес", star: "★★★", sud: false, fine: "30 000 – 60 000" },
-      { art: "78.1 ч.2", title: "Перевозка запрещенных грузов", pen: "40 мес", star: "★★★★", sud: true },
-      { art: "81", title: "Утрата документов с гостайной", pen: "30 мес", star: "★★★", sud: false, fine: "30 000 – 70 000" },
-      { art: "82 ч.1", title: "Злоупотребление полномочиями", pen: "40 мес", star: "★★★★", sud: true, fine: "50 000 – 100 000" },
-      { art: "84 ч.1", title: "Превышение полномочий", pen: "40 мес", star: "★★★★", sud: true, fine: "65 000 – 100 000" },
-      { art: "85 ч.1", title: "Неисполнение сотрудником ОВД приказа", pen: "20 мес", star: "★★", sud: false, fine: "20 000 – 40 000" },
-      { art: "85 ч.2", title: "Неисполнение приказа группой лиц / тяжкие последствия", pen: "30 мес", star: "★★★", sud: false },
-      { art: "85.1", title: "Отказ в предоставлении информации Фед. Собранию", pen: "до 50 мес", star: "★★★★★", sud: true, fine: "до 200 000" },
-      { art: "86 ч.1", title: "Получение взятки", pen: "40 мес", star: "★★★★", sud: true, fine: "50 000 – 100 000" },
-      { art: "87 ч.1", title: "Дача взятки", pen: "40 мес", star: "★★★★", sud: true, fine: "до 70 000" },
-      { art: "88 ч.1", title: "Халатность", pen: "40 мес", star: "★★★★", sud: true, fine: "60 000 – 80 000" },
-      { art: "100.1", title: "Уклонение от отбывания наказания (розыск)", pen: "1зв=10мес", star: "—", sud: false },
-      { art: "101.1 ч.1", title: "Неуплата административного штрафа в срок", pen: "30 мес", star: "★★★", sud: false, fine: "2х сумма (от 3 000)" },
-      { art: "101.1 ч.2", title: "Неуплата штрафа руководителем госоргана >24 ч", pen: "30 мес", star: "★★★", sud: false, fine: "2х сумма штрафа" },
-      { art: "102", title: "Посягательство на жизнь сотрудника", pen: "50 мес", star: "★★★★★", sud: true },
-      { art: "103 ч.1", title: "Насилие к представителю власти", pen: "40 мес", star: "★★★★", sud: true, fine: "до 60 000" },
-      { art: "104", title: "Публичное оскорбление представителя власти", pen: "30 мес", star: "★★★", sud: false, fine: "до 40 000" },
-      { art: "105 ч.1", title: "Неповиновение законному требованию сотрудника", pen: "30 мес", star: "★★★", sud: false, fine: "до 40 000" },
-      { art: "105 ч.2", title: "Неповиновение прокурору или следователю", pen: "40 мес", star: "★★★★", sud: true, fine: "до 60 000" },
-      { art: "106 ч.1", title: "Самоуправство", pen: "30 мес", star: "★★★", sud: false, fine: "до 35 000" },
-      { art: "106 ч.2", title: "Самоуправство с применением насилия", pen: "40 мес", star: "★★★★", sud: true },
-      { art: "108", title: "Неисполнение воинского приказа", pen: "20 мес", star: "★★", sud: false, fine: "до 40 000" },
-      { art: "110", title: "Дезертирство", pen: "40 мес", star: "★★★★", sud: true },
-      { art: "113 ч.2", title: "Оскорбление военнослужащего начальником/подчиненным", pen: "30 мес", star: "★★★", sud: false, fine: "до 40 000" }
+      { art: "70 ч.1", jur: "Р/Ф", title: "Убийство", pen: "до 50 мес", star: "★★★★★", sud: true },
+      { art: "70 ч.2", jur: "Р/Ф", title: "Убийство с отягчающими (2+ лиц, по службе, группой и др.)", pen: "до 50 мес", star: "★★★★★", sud: true },
+      { art: "71", jur: "Р/Ф", title: "Убийство при превышении обороны / задержания", pen: "до 30 мес", star: "★★★", sud: false },
+      { art: "72", jur: "Р/Ф", title: "Причинение смерти по неосторожности", pen: "до 30 мес", star: "★★★", sud: false },
+      { art: "73 ч.1", jur: "Р/Ф", title: "Побои / вред здоровью легкой или средней тяжести", pen: "до 30 мес", star: "★★★", sud: false, fine: "10 000–30 000" },
+      { art: "73 ч.2", jur: "Р/Ф", title: "Тяжкий вред здоровью (в т.ч. с оружием / спецсредствами)", pen: "до 40 мес", star: "★★★★", sud: true, fine: "20 000–50 000" },
+      { art: "73 ч.3", jur: "Р/Ф", title: "Тяжкий вред по неосторожности", pen: "до 30 мес", star: "★★★", sud: false, fine: "10 000–30 000" },
+      { art: "74 ч.1", jur: "Р/Ф", title: "Тяжкий вред при превышении обороны", pen: "до 30 мес", star: "★★★", sud: false, fine: "35 000–60 000" },
+      { art: "74 ч.2", jur: "Р/Ф", title: "Вред при превышении мер задержания", pen: "до 30 мес", star: "★★★", sud: false, fine: "до 50 000" },
+      { art: "75 ч.1", jur: "Р/Ф", title: "Истязание", pen: "до 30 мес", star: "★★★", sud: false },
+      { art: "75 ч.2", jur: "Р/Ф", title: "Истязание с особой жестокостью / группой", pen: "до 40 мес", star: "★★★★", sud: true },
+      { art: "76", jur: "Р/Ф", title: "Угроза убийством или тяжким вредом", pen: "до 30 мес", star: "★★★", sud: false, fine: "25 000–100 000" },
+      { art: "77", jur: "Р", title: "Неоказание помощи больному", pen: "до 20 мес", star: "★★", sud: false, fine: "до 40 000" },
+      { art: "78", jur: "Р", title: "Оставление в опасности", pen: "до 20 мес", star: "★★", sud: false, fine: "до 40 000" },
+      { art: "79", jur: "Ф", title: "Похищение человека", pen: "до 50 мес", star: "★★★★★", sud: true },
+      { art: "80", jur: "Р/Ф", title: "Незаконное лишение свободы", pen: "до 40 мес", star: "★★★★", sud: true },
+      { art: "81 ч.1", jur: "Р", title: "Клевета", pen: "—", star: "", sud: false, fine: "до 30 000" },
+      { art: "81 ч.2", jur: "Р", title: "Клевета публичная / СМИ / Интернет", pen: "до 10 мес", star: "★", sud: false, fine: "до 60 000" },
+      { art: "81 ч.3", jur: "Р", title: "Клевета с использованием служебного положения", pen: "до 20 мес", star: "★★", sud: false, fine: "до 100 000" },
+      { art: "81 ч.4", jur: "Р", title: "Клевета с обвинением в тяжком / половом преступлении", pen: "до 30 мес", star: "★★★", sud: false, fine: "до 150 000" },
+      { art: "82 ч.1", jur: "Р/Ф", title: "Изнасилование", pen: "до 40 мес", star: "★★★★", sud: true },
+      { art: "82 ч.2", jur: "Р/Ф", title: "Изнасилование с отягчающими", pen: "до 50 мес", star: "★★★★★", sud: true },
+      { art: "83", jur: "Р", title: "Понуждение к действиям сексуального характера", pen: "до 30 мес", star: "★★★", sud: false },
+      { art: "84", jur: "Р/Ф", title: "Дискриминация по службе", pen: "до 20 мес", star: "★★", sud: false, fine: "30 000–90 000" },
+      { art: "85 ч.1", jur: "Р/Ф", title: "Незаконное проникновение в жилище", pen: "до 30 мес", star: "★★★", sud: false, fine: "до 50 000" },
+      { art: "85 ч.2", jur: "Р/Ф", title: "Проникновение в жилище с насилием / по службе", pen: "до 40 мес", star: "★★★★", sud: true, fine: "до 75 000" },
+      { art: "86 ч.1", jur: "Ф", title: "Воспрепятствование избирательным правам", pen: "до 40 мес", star: "★★★★", sud: true },
+      { art: "86 ч.2", jur: "Ф", title: "То же с насилием / по службе / группой", pen: "до 50 мес", star: "★★★★★", sud: true },
+      { art: "87 ч.1", jur: "Р/Ф", title: "Кража", pen: "до 30 мес", star: "★★★", sud: false, fine: "до 50 000" },
+      { art: "87 ч.2", jur: "Р/Ф", title: "Кража группой / с проникновением", pen: "до 40 мес", star: "★★★★", sud: true, fine: "до 90 000" },
+      { art: "88 ч.1", jur: "Р/Ф", title: "Мошенничество", pen: "до 30 мес", star: "★★★", sud: false, fine: "до 50 000" },
+      { art: "88 ч.2", jur: "Р/Ф", title: "Мошенничество группой / по службе / крупный", pen: "до 40 мес", star: "★★★★", sud: true, fine: "до 90 000" },
+      { art: "89 ч.1", jur: "Р/Ф", title: "Присвоение или растрата", pen: "до 30 мес", star: "★★★", sud: false, fine: "до 50 000" },
+      { art: "89 ч.2", jur: "Р/Ф", title: "Присвоение/растрата группой / по службе / крупный", pen: "до 40 мес", star: "★★★★", sud: true, fine: "до 90 000" },
+      { art: "90 ч.1", jur: "Р/Ф", title: "Грабеж", pen: "до 30 мес", star: "★★★", sud: false },
+      { art: "90 ч.2", jur: "Р/Ф", title: "Грабеж с отягчающими", pen: "до 40 мес", star: "★★★★", sud: true },
+      { art: "91", jur: "Р/Ф", title: "Разбой", pen: "до 40 мес", star: "★★★★", sud: true },
+      { art: "92 ч.1", jur: "Р/Ф", title: "Вымогательство", pen: "до 30 мес", star: "★★★", sud: false, fine: "до 50 000" },
+      { art: "92 ч.2", jur: "Р/Ф", title: "Вымогательство группой / с насилием / крупный", pen: "до 40 мес", star: "★★★★", sud: true },
+      { art: "93", jur: "Р", title: "Угон ТС без цели хищения", pen: "до 30 мес", star: "★★★", sud: false, fine: "до 50 000" },
+      { art: "94", jur: "Р", title: "Умышленное уничтожение / повреждение имущества", pen: "до 30 мес", star: "★★★", sud: false, fine: "до 50 000" },
+      { art: "95", jur: "Р/Ф", title: "Незаконное предпринимательство", pen: "до 40 мес", star: "★★★★", sud: true, fine: "до 100 000" },
+      { art: "96 ч.1", jur: "Р", title: "Незаконная перевозка грузов с поддельными документами", pen: "до 30 мес", star: "★★★", sud: false, fine: "30 000–60 000" },
+      { art: "96 ч.2", jur: "Р/Ф", title: "Перевозка запрещенных/ограниченных товаров", pen: "до 40 мес", star: "★★★★", sud: true },
+      { art: "97 ч.1", jur: "Р", title: "Приобретение/сбыт краденого", pen: "до 20 мес", star: "★★", sud: false, fine: "до 40 000" },
+      { art: "97 ч.2", jur: "Р/Ф", title: "То же группой / в отношении авто", pen: "до 30 мес", star: "★★★", sud: false },
+      { art: "98", jur: "Ф", title: "Террористический акт", pen: "до 50 мес", star: "★★★★★", sud: true },
+      { art: "99", jur: "Ф", title: "Призывы / оправдание / пропаганда терроризма", pen: "до 30 мес", star: "★★★", sud: false, fine: "до 70 000" },
+      { art: "100 ч.1", jur: "Р/Ф", title: "Захват заложника", pen: "до 40 мес", star: "★★★★", sud: true },
+      { art: "100 ч.2", jur: "Р/Ф", title: "Захват заложника (группой, 2+ лиц, оружие, власть)", pen: "до 50 мес", star: "★★★★★", sud: true },
+      { art: "101 ч.1", jur: "Р/Ф", title: "Заведомо ложное сообщение о теракте", pen: "до 30 мес", star: "★★★", sud: false, fine: "до 50 000" },
+      { art: "101 ч.2", jur: "Ф", title: "То же в отношении госорганов / режимных объектов", pen: "до 40 мес", star: "★★★★", sud: true },
+      { art: "102 ч.1", jur: "Ф", title: "Создание банды / руководство", pen: "до 50 мес", star: "★★★★★", sud: true },
+      { art: "102 ч.2", jur: "Р/Ф", title: "Участие в банде", pen: "до 40 мес", star: "★★★★", sud: true },
+      { art: "103 ч.1", jur: "Ф", title: "Организация ОПС / руководство", pen: "до 50 мес", star: "★★★★★", sud: true },
+      { art: "103 ч.2", jur: "Ф", title: "Участие в ОПС", pen: "до 40 мес", star: "★★★★", sud: true },
+      { art: "104 ч.1", jur: "Р/Ф", title: "Организация массовых беспорядков", pen: "до 50 мес", star: "★★★★★", sud: true },
+      { art: "104 ч.2", jur: "Р/Ф", title: "Участие в массовых беспорядках", pen: "до 40 мес", star: "★★★★", sud: true },
+      { art: "104 ч.3", jur: "Р/Ф", title: "Призывы к массовым беспорядкам / насилию", pen: "до 30 мес", star: "★★★", sud: false, fine: "до 50 000" },
+      { art: "105", jur: "Р/Ф", title: "Хулиганство", pen: "до 40 мес", star: "★★★★", sud: true, fine: "до 50 000" },
+      { art: "106 ч.1", jur: "Р/Ф", title: "Проникновение / нахождение на режимном объекте", pen: "до 40 мес", star: "★★★★", sud: true, fine: "80 000–150 000" },
+      { art: "106 ч.2", jur: "Р/Ф", title: "Проникновение / нахождение на закрытой территории", pen: "до 30 мес", star: "★★★", sud: false, fine: "75 000–100 000" },
+      { art: "107 ч.1", jur: "Р/Ф", title: "Незаконный оборот оружия, боеприпасов, спецсредств", pen: "до 40 мес", star: "★★★★", sud: true, fine: "до 50 000" },
+      { art: "107 ч.2", jur: "Р/Ф", title: "Оборот оружия и спецсредств гособразца", pen: "до 50 мес", star: "★★★★★", sud: true },
+      { art: "107 ч.3", jur: "Р/Ф", title: "Незаконные бронежилеты, медоборудование с серийниками гособразца", pen: "до 30 мес", star: "★★★", sud: false, fine: "до 50 000" },
+      { art: "108 ч.1", jur: "Р/Ф", title: "Незаконное изготовление оружия / боеприпасов", pen: "до 40 мес", star: "★★★★", sud: true, fine: "до 60 000" },
+      { art: "108 ч.2", jur: "Р/Ф", title: "Изготовление группой / в целях сбыта", pen: "до 50 мес", star: "★★★★★", sud: true },
+      { art: "109", jur: "Р/Ф", title: "Небрежное хранение огнестрельного оружия", pen: "до 20 мес", star: "★★", sud: false, fine: "до 40 000" },
+      { art: "110 ч.1", jur: "Р/Ф", title: "Хищение / вымогательство оружия и спецсредств", pen: "до 40 мес", star: "★★★★", sud: true },
+      { art: "110 ч.2", jur: "Р/Ф", title: "Хищение оружия по службе / группой / гособразца", pen: "до 50 мес", star: "★★★★★", sud: true },
+      { art: "111 ч.1", jur: "Р/Ф", title: "Наркотики без сбыта — значительный размер (до 5 г)", pen: "до 30 мес", star: "★★★", sud: false, fine: "20 000–50 000" },
+      { art: "111 ч.2", jur: "Р/Ф", title: "Наркотики без сбыта — крупный размер (6–19 г)", pen: "до 40 мес", star: "★★★★", sud: true },
+      { art: "111 ч.3", jur: "Р/Ф", title: "Наркотики без сбыта — особо крупный (>19 г)", pen: "до 50 мес", star: "★★★★★", sud: true },
+      { art: "111 ч.4", jur: "Ф", title: "Наркотики (ч.1–3), совершенные госслужащим", pen: "до 50 мес", star: "★★★★★", sud: true },
+      { art: "112 ч.1", jur: "Р/Ф", title: "Производство / сбыт / пересылка наркотиков", pen: "до 30 мес", star: "★★★", sud: false },
+      { art: "112 ч.2", jur: "Ф", title: "Сбыт наркотиков госслужащим", pen: "до 50 мес", star: "★★★★★", sud: true },
+      { art: "113 ч.1", jur: "Р/Ф", title: "Склонение к потреблению наркотиков", pen: "до 30 мес", star: "★★★", sud: false },
+      { art: "113 ч.2", jur: "Р/Ф", title: "То же группой / 2+ лиц / с насилием", pen: "до 40 мес", star: "★★★★", sud: true },
+      { art: "114 ч.1", jur: "Р/Ф", title: "Незаконное культивирование наркорастений", pen: "до 30 мес", star: "★★★", sud: false, fine: "до 50 000" },
+      { art: "114 ч.2", jur: "Р/Ф", title: "Культивирование группой / крупный размер", pen: "до 40 мес", star: "★★★★", sud: true },
+      { art: "115 ч.1", jur: "Р/Ф", title: "Предоставление помещений для наркотиков", pen: "до 30 мес", star: "★★★", sud: false, fine: "до 50 000" },
+      { art: "115 ч.2", jur: "Р/Ф", title: "Организация / содержание наркопритонов", pen: "до 40 мес", star: "★★★★", sud: true },
+      { art: "116", jur: "Р", title: "Жестокое обращение с животными", pen: "до 30 мес", star: "★★★", sud: false, fine: "50 000–75 000" },
+      { art: "117 ч.1", jur: "Р", title: "Нарушение ПДД с тяжким вредом здоровью", pen: "до 30 мес", star: "★★★", sud: false, fine: "до 60 000" },
+      { art: "117 ч.2", jur: "Р/Ф", title: "Нарушение ПДД со смертью человека", pen: "до 40 мес", star: "★★★★", sud: true },
+      { art: "118", jur: "Р/Ф", title: "Нарушение правил воздушного пространства (дроны в запретных зонах)", pen: "до 30 мес", star: "★★★", sud: false, fine: "75 000–100 000" },
+      { art: "121", jur: "Ф", title: "Посягательство на жизнь государственного деятеля", pen: "до 50 мес", star: "★★★★★", sud: true },
+      { art: "122", jur: "Ф", title: "Насильственный захват или удержание власти", pen: "до 50 мес", star: "★★★★★", sud: true },
+      { art: "123", jur: "Ф", title: "Вооруженный мятеж", pen: "до 50 мес", star: "★★★★★", sud: true },
+      { art: "124 ч.1", jur: "Ф", title: "Разглашение государственной тайны", pen: "до 40 мес", star: "★★★★", sud: true },
+      { art: "124 ч.2", jur: "Ф", title: "Незаконное получение гостайны", pen: "до 40 мес", star: "★★★★", sud: true },
+      { art: "124 ч.3", jur: "Ф", title: "Получение гостайны группой / с насилием / спецсредствами", pen: "до 50 мес", star: "★★★★★", sud: true },
+      { art: "125", jur: "Ф", title: "Утрата документов, содержащих гостайну", pen: "до 30 мес", star: "★★★", sud: false, fine: "30 000–70 000" },
+      { art: "126 ч.1", jur: "Р/Ф", title: "Злоупотребление должностными полномочиями", pen: "до 40 мес", star: "★★★★", sud: true, fine: "50 000–100 000" },
+      { art: "126 ч.2", jur: "Р/Ф", title: "То же лицом, занимающим госдолжность / главой ведомства", pen: "до 40 мес", star: "★★★★", sud: true, fine: "70 000–150 000" },
+      { art: "126 ч.3", jur: "Р/Ф", title: "Злоупотребление с тяжкими последствиями", pen: "до 50 мес", star: "★★★★★", sud: true },
+      { art: "127 ч.1", jur: "Ф", title: "Нецелевое расходование бюджетных средств (>50 000 ₽)", pen: "до 30 мес", star: "★★★", sud: false, fine: "40 000–70 000" },
+      { art: "127 ч.2", jur: "Ф", title: "То же группой / особо крупный (>150 000 ₽)", pen: "до 40 мес", star: "★★★★", sud: true },
+      { art: "128 ч.1", jur: "Р/Ф", title: "Превышение должностных полномочий", pen: "до 40 мес", star: "★★★★", sud: true, fine: "65 000–100 000" },
+      { art: "128 ч.2", jur: "Р/Ф", title: "То же лицом, занимающим госдолжность / главой ведомства", pen: "до 40 мес", star: "★★★★", sud: true, fine: "100 000–150 000" },
+      { art: "128 ч.3", jur: "Р/Ф", title: "Превышение с насилием / оружием / спецсредствами / группой", pen: "до 50 мес", star: "★★★★★", sud: true },
+      { art: "129 ч.1", jur: "Р/Ф", title: "Неисполнение сотрудником госоргана приказа начальника", pen: "до 20 мес", star: "★★", sud: false, fine: "20 000–40 000" },
+      { art: "129 ч.2", jur: "Р/Ф", title: "То же группой / тяжкие последствия", pen: "до 30 мес", star: "★★★", sud: false },
+      { art: "130", jur: "Ф", title: "Отказ в предоставлении информации Госдуме", pen: "до 50 мес", star: "★★★★★", sud: true, fine: "до 200 000" },
+      { art: "131 ч.1", jur: "Р/Ф", title: "Присвоение полномочий должностного лица", pen: "до 30 мес", star: "★★★", sud: false, fine: "до 50 000" },
+      { art: "131 ч.2", jur: "Р/Ф", title: "То же в форме / с удостоверением / с насилием / группой", pen: "до 40 мес", star: "★★★★", sud: true },
+      { art: "132 ч.1", jur: "Р/Ф", title: "Получение взятки", pen: "до 40 мес", star: "★★★★", sud: true, fine: "50 000–100 000" },
+      { art: "132 ч.2", jur: "Р/Ф", title: "Получение взятки в значительном размере (>50 000 ₽)", pen: "до 50 мес", star: "★★★★★", sud: true },
+      { art: "133 ч.1", jur: "Р/Ф", title: "Дача взятки", pen: "до 40 мес", star: "★★★★", sud: true, fine: "до 70 000" },
+      { art: "133 ч.2", jur: "Р/Ф", title: "Дача взятки в значительном размере (>50 000 ₽)", pen: "до 50 мес", star: "★★★★★", sud: true, fine: "до 80 000" },
+      { art: "134 ч.1", jur: "Р/Ф", title: "Посредничество во взяточничестве", pen: "до 40 мес", star: "★★★★", sud: true, fine: "до 70 000" },
+      { art: "134 ч.2", jur: "Р/Ф", title: "Посредничество в значительном размере", pen: "до 50 мес", star: "★★★★★", sud: true },
+      { art: "135 ч.1", jur: "Р/Ф", title: "Служебный подлог", pen: "до 30 мес", star: "★★★", sud: false, fine: "до 60 000" },
+      { art: "135 ч.2", jur: "Р/Ф", title: "Служебный подлог с существенным нарушением прав", pen: "до 40 мес", star: "★★★★", sud: true },
+      { art: "136 ч.1", jur: "Р/Ф", title: "Халатность", pen: "до 40 мес", star: "★★★★", sud: true, fine: "60 000–80 000" },
+      { art: "136 ч.2", jur: "Р/Ф", title: "Халатность, повлекшая тяжкий вред или смерть", pen: "до 50 мес", star: "★★★★★", sud: true },
+      { art: "137 ч.1", jur: "Р/Ф", title: "Воспрепятствование правосудию (суд)", pen: "до 40 мес", star: "★★★★", sud: true, fine: "до 100 000" },
+      { art: "137 ч.2", jur: "Р/Ф", title: "Вмешательство в деятельность прокурора / следователя / дознавателя", pen: "до 40 мес", star: "★★★★", sud: true, fine: "до 80 000" },
+      { art: "137 ч.3", jur: "Р/Ф", title: "То же с использованием служебного положения", pen: "до 50 мес", star: "★★★★★", sud: true },
+      { art: "138", jur: "Р/Ф", title: "Посягательство на жизнь судьи, прокурора, следователя, защитника", pen: "до 50 мес", star: "★★★★★", sud: true },
+      { art: "139 ч.1", jur: "Р/Ф", title: "Неуважение к суду", pen: "до 40 мес", star: "★★★★", sud: true, fine: "до 100 000" },
+      { art: "139 ч.2", jur: "Р/Ф", title: "Оскорбление судьи / участника отправления правосудия", pen: "до 50 мес", star: "★★★★★", sud: true, fine: "до 80 000" },
+      { art: "140 ч.1", jur: "Ф", title: "Привлечение заведомо невиновного", pen: "до 40 мес", star: "★★★★", sud: true },
+      { art: "140 ч.2", jur: "Ф", title: "То же с обвинением в тяжком / особо тяжком", pen: "до 50 мес", star: "★★★★★", sud: true },
+      { art: "141", jur: "Ф", title: "Незаконное освобождение от уголовной ответственности", pen: "до 40 мес", star: "★★★★", sud: true },
+      { art: "142 ч.1", jur: "Ф", title: "Заведомо незаконное задержание", pen: "до 40 мес", star: "★★★★", sud: true },
+      { art: "142 ч.2", jur: "Ф", title: "Заведомо незаконное заключение / содержание под стражей", pen: "до 50 мес", star: "★★★★★", sud: true },
+      { art: "143", jur: "Ф", title: "Принуждение к даче показаний", pen: "до 40 мес", star: "★★★★", sud: true },
+      { art: "144 ч.1", jur: "Ф", title: "Фальсификация доказательств по уголовному делу", pen: "до 40 мес", star: "★★★★", sud: true },
+      { art: "144 ч.2", jur: "Ф", title: "Фальсификация по тяжкому / особо тяжкому делу", pen: "до 50 мес", star: "★★★★★", sud: true },
+      { art: "145", jur: "Р/Ф", title: "Провокация взятки", pen: "до 40 мес", star: "★★★★", sud: true, fine: "до 60 000" },
+      { art: "146 ч.1", jur: "Ф", title: "Вынесение заведомо неправосудного акта судьей", pen: "до 40 мес", star: "★★★★", sud: true, fine: "до 100 000" },
+      { art: "146 ч.2", jur: "Ф", title: "То же с незаконным лишением свободы", pen: "до 50 мес", star: "★★★★★", sud: true },
+      { art: "147 ч.1", jur: "Р/Ф", title: "Заведомо ложный донос", pen: "до 40 мес", star: "★★★★", sud: true, fine: "до 50 000" },
+      { art: "147 ч.2", jur: "Р/Ф", title: "Ложный донос с обвинением в тяжком / особо тяжком", pen: "до 50 мес", star: "★★★★★", sud: true, fine: "до 100 000" },
+      { art: "148", jur: "Р/Ф", title: "Заведомо ложные показания / заключение эксперта", pen: "до 40 мес", star: "★★★★", sud: true, fine: "до 45 000" },
+      { art: "149", jur: "Р/Ф", title: "Отказ свидетеля / потерпевшего от дачи показаний", pen: "до 40 мес", star: "★★★★", sud: true, fine: "15 000–40 000" },
+      { art: "150 ч.1", jur: "Р/Ф", title: "Подкуп свидетеля / потерпевшего / эксперта", pen: "до 30 мес", star: "★★★", sud: false, fine: "до 50 000" },
+      { art: "150 ч.2", jur: "Р/Ф", title: "Принуждение к ложным показаниям / уклонению", pen: "до 40 мес", star: "★★★★", sud: true },
+      { art: "150 ч.3", jur: "Р/Ф", title: "То же с насилием / ОПГ", pen: "до 50 мес", star: "★★★★★", sud: true },
+      { art: "151", jur: "Р/Ф", title: "Разглашение данных предварительного расследования", pen: "до 40 мес", star: "★★★★", sud: true, fine: "до 50 000" },
+      { art: "152", jur: "Р/Ф", title: "Побег из места лишения свободы / из-под стражи", pen: "до 40 мес", star: "★★★★", sud: true },
+      { art: "153", jur: "Р/Ф", title: "Уклонение от отбывания наказания (розыск)", pen: "до 10 мес за 1★", star: "★★★★★", sud: false },
+      { art: "154 ч.1", jur: "Р/Ф", title: "Злостное неисполнение акта суда / следователя / прокурора / адвокат. запроса", pen: "до 40 мес", star: "★★★★", sud: true },
+      { art: "154 ч.2", jur: "Р/Ф", title: "То же представителем власти / госслужащим", pen: "до 50 мес", star: "★★★★★", sud: true },
+      { art: "155 ч.1", jur: "Р/Ф", title: "Неуплата административного штрафа в разумный срок", pen: "до 30 мес", star: "★★★", sud: false, fine: "2× (мин. 3 000)" },
+      { art: "155 ч.2", jur: "Р/Ф", title: "Неуплата штрафа руководителем госоргана (>24 ч)", pen: "до 30 мес", star: "★★★", sud: false, fine: "2× штрафа" },
+      { art: "156", jur: "Р/Ф", title: "Укрывательство особо тяжкого преступления", pen: "до 30 мес", star: "★★★", sud: false, fine: "до 50 000" },
+      { art: "157", jur: "Р/Ф", title: "Посягательство на жизнь сотрудника правоохранительного органа", pen: "до 50 мес", star: "★★★★★", sud: true },
+      { art: "158 ч.1", jur: "Р/Ф", title: "Применение насилия (не опасного) к представителю власти", pen: "до 40 мес", star: "★★★★", sud: true, fine: "до 60 000" },
+      { art: "158 ч.2", jur: "Р/Ф", title: "Применение насилия, опасного для жизни/здоровья", pen: "до 50 мес", star: "★★★★★", sud: true },
+      { art: "159", jur: "Р/Ф", title: "Публичное оскорбление представителя власти (3+ свидетеля)", pen: "до 30 мес", star: "★★★", sud: false, fine: "до 40 000" },
+      { art: "160 ч.1", jur: "Р/Ф", title: "Неповиновение полиции / военным / медикам / ФСО / Росгвардии", pen: "до 30 мес", star: "★★★", sud: false, fine: "до 40 000" },
+      { art: "160 ч.2", jur: "Р/Ф", title: "Неповиновение сотруднику ФСБ, прокурору, следователю", pen: "до 30 мес", star: "★★★", sud: false, fine: "до 70 000" },
+      { art: "160 ч.3", jur: "Р/Ф", title: "Невыполнение требования депутата Госдумы", pen: "до 30 мес", star: "★★★", sud: false, fine: "до 100 000" },
+      { art: "161 ч.1", jur: "Р/Ф", title: "Подделка / сбыт документов, удостоверений, печатей", pen: "до 30 мес", star: "★★★", sud: false, fine: "до 50 000" },
+      { art: "161 ч.2", jur: "Р/Ф", title: "Подделка удостоверения власти / для скрытия преступления", pen: "до 40 мес", star: "★★★★", sud: true },
+      { art: "161 ч.3", jur: "Р", title: "Использование заведомо поддельного документа", pen: "до 20 мес", star: "★★", sud: false, fine: "до 40 000" },
+      { art: "162 ч.1", jur: "Р/Ф", title: "Самоуправство", pen: "до 30 мес", star: "★★★", sud: false, fine: "до 35 000" },
+      { art: "162 ч.2", jur: "Р/Ф", title: "Самоуправство с насилием / угрозой", pen: "до 40 мес", star: "★★★★", sud: true },
+      { art: "164", jur: "В", title: "Неисполнение приказа военнослужащим (лишение ВБ)", pen: "до 20 мес", star: "★★", sud: false, fine: "до 40 000" },
+      { art: "165 ч.1", jur: "В", title: "Сопротивление начальнику (лишение ВБ)", pen: "до 30 мес", star: "★★★", sud: false },
+      { art: "165 ч.2", jur: "В", title: "Сопротивление начальнику группой / с оружием (лишение ВБ)", pen: "до 40 мес", star: "★★★★", sud: true },
+      { art: "166", jur: "В", title: "Насильственные действия к начальнику (лишение ВБ)", pen: "до 40 мес", star: "★★★★", sud: true },
+      { art: "167 ч.1", jur: "В", title: "Нарушение уставных правил взаимоотношений (лишение ВБ)", pen: "до 20 мес", star: "★★", sud: false },
+      { art: "167 ч.2", jur: "В", title: "То же группой / с оружием / тяжкий вред (лишение ВБ)", pen: "до 30 мес", star: "★★★", sud: false },
+      { art: "168", jur: "В", title: "Оскорбление военнослужащего", pen: "до 30 мес", star: "★★★", sud: false, fine: "до 40 000" },
+      { art: "169", jur: "Р/Ф/В", title: "Самовольное оставление части (лишение ВБ)", pen: "до 30 мес", star: "★★★", sud: false },
+      { art: "170", jur: "Р/Ф/В", title: "Дезертирство (лишение ВБ)", pen: "до 40 мес", star: "★★★★", sud: true },
+      { art: "171 ч.1", jur: "В", title: "Нарушение правил караульной службы (лишение ВБ)", pen: "до 20 мес", star: "★★", sud: false, fine: "до 40 000" },
+      { art: "171 ч.2", jur: "В", title: "То же с тяжкими последствиями (лишение ВБ)", pen: "до 30 мес", star: "★★★", sud: false },
+      { art: "172", jur: "В", title: "Умышленное уничтожение военного имущества (лишение ВБ)", pen: "до 40 мес", star: "★★★★", sud: true, fine: "до 60 000" },
+      { art: "173", jur: "В", title: "Утрата военного имущества (лишение ВБ)", pen: "до 20 мес", star: "★★", sud: false, fine: "до 40 000" }
     ];
 
-    // === БАЗА ДАННЫХ ПоПДД ===
-    const rawPddData = [
-      { art: "Ст. 1.1 – 1.2", title: "Общие понятия и термины", text: "Водитель — лицо, управляющее ТС.\nОстановка — преднамеренное прекращение движения до 5 мин.\nСтоянка — более 5 мин.\nДТП — событие с ТС с материальным ущербом или пострадавшими.\nПрилегающая территория — дворы, АЗС, стоянки." },
-      { art: "Ст. 1.3", title: "Соблюдение ПДД и сигналов", text: "Обязанность соблюдать сигналы светофоров, знаки, разметку и распоряжения регулировщиков. Ответственность по КоАП 8.8 (регулировщик, 2 000 руб.), 8.11 (знаки/разметка), 8.24–8.25." },
-      { art: "Ст. 1.5", title: "Опасное вождение (Запрет опасного вождения)", text: "1. Невыполнение требования уступить при перестроении.\n2. Несоблюдение безопасной дистанции.\n3. Препятствование обгону и резкое торможение.\n4. Хулиганские действия на дороге.\nНаказание: Ст. 8.4 КоАП (1 500 – 15 000 руб. и/или лишение прав)." },
-      { art: "Ст. 2.1", title: "Документы водителя и категории прав", text: "Водитель обязан иметь и передавать сотрудникам ГИБДД и МВД:\nа) Водительское удостоверение;\nб) Медицинское заключение (справку).\nКатегории: B (легковые/гос), M (мото), C (тягачи/автобусы >3 осей), C1 (пикапы/микроавтобусы). СИМ не требуют прав." },
-      { art: "Ст. 2.2", title: "Общие обязанности водителей", text: "а) Быть пристегнутым и не перевозить непристегнутых;\nб) Проверять тех. исправность ТС перед выездом;\nв) Покидать авто по требованию инспектора и не отходить далее 15 метров." },
-      { art: "Ст. 2.3 – 2.4", title: "Запрет вождения (управления ТС) и алкотестер", text: "Водителю запрещается управлять ТС (запрет вождения):\nа) в состоянии опьянения, под лекарствами, уставшим или больным (Ст. 8.27 / 8.19 ч.2 КоАП);\nб) без мед. заключения (Ст. 8.3) или нужной категории прав (Ст. 8.5);\nв) запрещено пить алкоголь после ДТП или остановки до освидетельствования (Ст. 8.19 ч.1 КоАП)." },
-      { art: "Ст. 2.6", title: "Действия при ДТП и обязанности пассажиров", text: "Водитель обязан: остановить ТС (не трогать с места), включить аварийку, выставить знак, вызвать ГИБДД.\nПассажиры обязаны: быть пристегнутыми, садиться со стороны тротуара/обочины. Запрещено открывать двери на ходу и сидеть на бортах." },
-      { art: "Ст. 3.1 – 3.6", title: "Спецсигналы и лимиты отступления", text: "Синий маяк + сирена дают приоритет. Обгон спецтранспорта запрещен.\nПри включенном синем маяке разрешено: превышение скорости не более +80 км/ч (в погоне ограничений нет), отступление от разметки, остановки, дистанции и обгона." },
-      { art: "Ст. 6.11 – 6.12", title: "Запрет разворота и заднего хода", text: "Разворот и задний ход запрещены: на пешеходных переходах, в тоннелях, на мостах, эстакадах, ж/д переездах, на остановках маршрутного транспорта, при видимости <100 м. Задний ход на перекрестках запрещен!" },
-      { art: "Ст. 7.1 – 7.7", title: "Расположение ТС (Запрет движения по обочинам/тротуарам)", text: "На дорогах от 4 полос запрещен выезд на встречку. Запрещено занимать левые ряды при свободных правых вне города. Запрещено движение по разделительным полосам, обочинам (штраф 3 500 руб.) и тротуарам (штраф 5 000 руб.)." },
-      { art: "Ст. 8.1 – 8.3", title: "Скоростной режим РО", text: "• В населенных пунктах: до 100 км/ч;\n• В жилых, велосипедных и дворовых зонах: до 30 км/ч;\n• Вне населенных пунктов (трасса): до 100 км/ч;\n• На автомагистралях: до 120 км/ч." },
-      { art: "Ст. 9.1 – 9.6", title: "Запрет обгона и встречный разъезд", text: "Обгон запрещен: на перекрестках (на второстепенных), переходах, ж/д переездах (за 100 м), мостах, тоннелях, опасных поворотах. Тихоходы (<30 км/ч) обязаны пропустить колонну." },
-      { art: "Ст. 10.1 – 10.7", title: "Запрет остановки, стоянки и блокировки выездов", text: "Запрещена: ближе 5 м до перекрестков и переходов, на местах инвалидов без справки, ближе 50 м от ж/д переездов, на служебных парковках госорганов. Запрещено блокировать выезды со дворов и гаражей. Штраф + эвакуация по ст. 16.5 КоАП." },
-      { art: "Ст. 13.1 – 13.3", title: "Запрет эксплуатации (вождения) неисправного ТС и Тонировка", text: "Запрещена эксплуатация (вождение) ТС при: отсутствии номеров, исправности двигателя <50%, дыме из-под капота, сдутой шине/колесе.\nТонировка передних стекол должна быть > 40% (замер тауметром). За тонировку ≤ 40% — штраф по Ст. 8.29 КоАП (5 000 / 10 000 руб.)." },
-      { art: "Ст. 15.1 – 15.10", title: "Полномочия ГИБДД и приостановка прав (до 12 ч)", text: "Инспекторы вправе останавливать ТС и оформлять ДТП. Руководство ГИБДД имеет право временно приостановить действие водительского удостоверения (запрет вождения) на срок до 12 часов (Ст. 15.9 ПДД)." },
-      { art: "Ст. 15.13 – 15.19", title: "Перекрытия дорог и спецтранспорт с радарами", text: "Перекрытие санкционируется руководством ГИБДД с объявлением в гос. новости. Проезд через перекрытие запрещен (Ст. 8.25 КоАП).\nСпецтранспорт с выдвижными камерами/радарами обязан ехать в крайней правой полосе с маячками." }
+    // === КоАП РО (НОВАЯ РЕДАКЦИЯ: Глава 9, ст. 8.1, 18.7) ===
+    const rawKoapData = [
+      { art: "4.3", cat: "nonpdd", title: "Залог за освобождение из-под адм. ареста", pen: "4 000 ₽ за каждые неотбытые сутки", arr: "" },
+      { art: "5.4", cat: "nonpdd", title: "Клевета (без уголовного состава)", pen: "по КоАП РО", arr: "" },
+      { art: "5.5", cat: "nonpdd", title: "Оскорбление", pen: "штраф / арест", arr: "да" },
+      { art: "5.6", cat: "nonpdd", title: "Непубличное оскорбление госслужащего", pen: "штраф / арест", arr: "да" },
+      { art: "6.1", cat: "nonpdd", title: "Воспрепятствование медпомощи", pen: "штраф", arr: "" },
+      { art: "6.2", cat: "nonpdd", title: "Занятие проституцией", pen: "штраф / арест", arr: "да" },
+      { art: "6.3", cat: "nonpdd", title: "Курение в запрещенных местах", pen: "штраф", arr: "" },
+      { art: "6.4", cat: "nonpdd", title: "Пропаганда", pen: "штраф / арест", arr: "да" },
+      { art: "7.1", cat: "nonpdd", title: "Охота / рыбалка без лицензии", pen: "штраф", arr: "" },
+      { art: "7.2", cat: "nonpdd", title: "Порча имущества", pen: "штраф / арест", arr: "да" },
+      { art: "8.1", cat: "nonpdd", title: "Нарушение воздушного пространства и правил использования дронов (ч.1–6)", pen: "штраф", arr: "" },
+      { art: "9.1", cat: "pdd", title: "Управление ТС без регистрации", pen: "штраф", arr: "" },
+      { art: "9.2", cat: "pdd", title: "10+ неоплаченных штрафов (+ эвакуация ст. 18.7)", pen: "штраф + эвакуация", arr: "" },
+      { art: "9.3", cat: "pdd", title: "Госномера / скрытие номеров (ч.1–3)", pen: "штраф / лишение", arr: "" },
+      { art: "9.4", cat: "pdd", title: "Медсправка (ч.1–3)", pen: "штраф", arr: "" },
+      { art: "9.5", cat: "pdd", title: "Тонировка стекол ≤ 40% (ч.1–2)", pen: "5 000 / 10 000 ₽", arr: "" },
+      { art: "9.6", cat: "pdd", title: "Управление без прав (ч.1–3)", pen: "штраф / арест", arr: "да" },
+      { art: "9.7", cat: "pdd", title: "Управление в опьянении (ч.1–3)", pen: "штраф / лишение / арест", arr: "да" },
+      { art: "9.8", cat: "pdd", title: "Превышение скорости (ч.1–3)", pen: "штраф / лишение", arr: "" },
+      { art: "9.9", cat: "pdd", title: "Ж/д пути", pen: "штраф", arr: "" },
+      { art: "9.10", cat: "pdd", title: "Регулировщик", pen: "штраф", arr: "" },
+      { art: "9.11", cat: "pdd", title: "Выезд на перекресток при заторе", pen: "штраф", arr: "" },
+      { art: "9.12", cat: "pdd", title: "Проезд перекрестков", pen: "штраф", arr: "" },
+      { art: "9.13", cat: "pdd", title: "Расположение / обочина / тротуары / колонна (ч.1–3)", pen: "штраф / лишение", arr: "" },
+      { art: "9.14", cat: "pdd", title: "Нарушение расположения ТС", pen: "штраф", arr: "" },
+      { art: "9.15", cat: "pdd", title: "Обгон и маневры", pen: "штраф / лишение", arr: "" },
+      { art: "9.16", cat: "pdd", title: "Опасное вождение", pen: "штраф / лишение", arr: "" },
+      { art: "9.17", cat: "pdd", title: "Знаки и разметка (ч.1–4, встречка по односторонней — ч.4)", pen: "штраф / лишение", arr: "" },
+      { art: "9.18", cat: "pdd", title: "Остановка и стоянка (ч.1–2, ч.2 — до 10 000 ₽)", pen: "до 10 000 ₽", arr: "" },
+      { art: "9.19", cat: "pdd", title: "Остановка и стоянка (прочие)", pen: "штраф", arr: "" },
+      { art: "9.20", cat: "pdd", title: "Световые приборы и аварийка", pen: "штраф", arr: "" },
+      { art: "9.21", cat: "pdd", title: "Незаконная перевозка грузов", pen: "штраф", arr: "" },
+      { art: "9.22", cat: "pdd", title: "ДТП с легким / средним вредом здоровью (ч.1–2)", pen: "штраф / лишение", arr: "" },
+      { art: "9.23", cat: "pdd", title: "Неостановка по требованию сотрудника", pen: "штраф / арест", arr: "да" },
+      { art: "9.24", cat: "pdd", title: "Отказ от медосвидетельствования (ч.1–2)", pen: "штраф / лишение / арест", arr: "да" },
+      { art: "9.25", cat: "pdd", title: "Алкоголь после ДТП и обязанности водителя (ч.1–2)", pen: "штраф / лишение", arr: "" },
+      { art: "9.26", cat: "pdd", title: "Пешеходы и пассажиры", pen: "штраф", arr: "" },
+      { art: "9.27", cat: "pdd", title: "Велосипедисты", pen: "штраф", arr: "" },
+      { art: "9.28", cat: "pdd", title: "Иные нарушения ПДД", pen: "штраф", arr: "" },
+      { art: "10.8", cat: "nonpdd", title: "Незаконное ношение формы (ч.1–2)", pen: "штраф", arr: "" },
+      { art: "10.9", cat: "nonpdd", title: "Поведение и внешний вид госслужащего (ч.1–2)", pen: "штраф", arr: "" },
+      { art: "12.1", cat: "nonpdd", title: "Мелкое хулиганство", pen: "штраф / арест", arr: "да" },
+      { art: "12.2", cat: "nonpdd", title: "Неприемлемый вид без одежды", pen: "штраф / арест", arr: "да" },
+      { art: "12.3", cat: "nonpdd", title: "Нарушение порядка митингов", pen: "штраф / арест", arr: "да" },
+      { art: "12.4", cat: "nonpdd", title: "Дискредитация ВС", pen: "штраф", arr: "" },
+      { art: "12.5", cat: "nonpdd", title: "Нарушение режима ЧП / ВП (ч.1–3)", pen: "штраф / арест", arr: "да" },
+      { art: "12.6", cat: "nonpdd", title: "Обнажение оружия в общественном месте", pen: "штраф / арест", arr: "да" },
+      { art: "12.7", cat: "nonpdd", title: "Распитие алкоголя", pen: "штраф / арест", arr: "да" },
+      { art: "18.7", cat: "nonpdd", title: "Задержание (эвакуация) транспортного средства", pen: "перемещение на штрафстоянку", arr: "" }
     ];
 
-    // === БАЗА ДАННЫХ ПРОЦЕССУАЛКА ===
+    // === ОСНОВАНИЯ ДЕЙСТВИЙ (ОТДЕЛЬНЫЕ КАРТОЧКИ) ===
+    const rawActionsData = [
+      { art: "Ст. 51.1 УПК РО", title: "Снять маску / установить личность / фоторобот / обыск", text: "Если лицо в маске (или предмете, скрывающем личность) отказывается её снять или предъявить документы — инициируется процедура установки личности: спецсредства → удостоверение → уведомление → снятие маски → паспорт и фоторобот → обыск. При обнаружении незаконных предметов — задержание по ст. 51 и 52 УПК.\nПримечание: не применяется к госслужащим при исполнении." },
+      { art: "Ст. 51 УПК РО", title: "Задержать подозреваемого в преступлении", text: "Основания: 1) застигнут при совершении или после; 2) указали потерпевшие/очевидцы; 3) явные следы на лице/одежде/в жилище; 4) находится в розыске видеонаблюдения; 5) пытался скрыться или не установлена личность." },
+      { art: "Ст. 160 ч.2 УК РО", title: "Привлечь за неповиновение сотруднику ФСБ", text: "Неповиновение законному распоряжению или требованию сотрудника органов ФСБ, прокурора, следователя (★★★, до 30 мес / штраф до 70 000 ₽).\nВажно: отказ снять маску сам по себе не образует ст. 160 — проводится установка личности по ст. 51.1 УПК." },
+      { art: "Ст. 124–125 УК РО", title: "Государственная тайна", text: "124 ч.1 — разглашение (★★★★, [Ф]).\n124 ч.2 — незаконное получение (★★★★, [Ф]).\n124 ч.3 — группой / с насилием / спецсредствами (★★★★★, [Ф]).\n125 — утрата документов с гостайной по неосторожности (★★★, [Ф])." },
+      { art: "Ст. 106 ч.1–2 УК РО", title: "Задержать за проникновение на объект", text: "ч.1 — режимный объект (★★★★, 80 000–150 000 ₽ / до 40 мес).\nч.2 — любая закрытая территория (★★★, 75 000–100 000 ₽ / до 30 мес)." },
+      { art: "Ст. 107 ч.3 УК РО", title: "Изъять бронежилет / спецснаряжение гособразца", text: "Незаконные приобретение, хранение, ношение или использование лицом, не уполномоченным на их использование, бронежилетов, медоборудования и иного снаряжения с серийными номерами гособразца (★★★, до 30 мес / до 50 000 ₽)." },
+      { art: "Ст. 118 УК / 8.1 КоАП", title: "Пресечь запуск дрона / нарушение воздушного пространства", text: "Проникновение, запуск или перемещение воздушных судов (в т.ч. дронов) в запретных зонах или сбор информации о них — ст. 118 УК РО (★★★, 75 000–100 000 ₽ / до 30 мес) либо ст. 8.1 КоАП РО." },
+      { art: "Ст. 68 ч.5 / 65 УК РО", title: "Судимость и залог (расчёт)", text: "Судимость возникает только за тяжкие (★★★★) и особо тяжкие (★★★★★) преступления при лишении свободы.\nДосрочное погашение судимости — 250 000 ₽ (через госприемную).\nЗалог (ст. 65): ★–★★ — 50 000 ₽; ★★★ — 75 000 ₽; ★★★★–★★★★★ — без залога." }
+    ];
+
+    // === УПК РО (ПРОЦЕССУАЛКА) ===
     const rawUpkData = [
-      { art: "Ст. 51 УПК", title: "Основания задержания подозреваемого", text: "1. Лицо застигнуто при совершении преступления или после.\n2. Потерпевшие или очевидцы указали на лицо.\n3. Обнаружены явные следы преступления на лице, одежде или в жилище.\n4. Лицо находится в ориентировке.\n5. Лицо пыталось скрыться или его личность не установлена." },
-      { art: "Ст. 52 УПК", title: "Порядок уголовного задержания (Алгоритм)", text: "а) Применить спецсредства (наручники / залом).\nб) Предъявить удостоверение или ОПЗ (жетон).\nв) Провести обыск (на усмотрение сотрудника).\nг) Зачитать Миранду и разъяснить основания задержания.\nд) Доставить в КПЗ / допросную.\nе) Установить личность (проверить принадлежность к гос. структуре).\nж) Реализовать права: звонок (2 мин), адвокат (ответ 3 мин, приезд 7 мин).\nз) Если госслужащий — обязательно вызвать прокурора и руководство.\nи) Следственные действия (допрос, экспертиза).\nк) Предъявить конкретное обвинение по статьям УК РО." },
-      { art: "Ст. 16.2.1 КоАП", title: "Порядок административного задержания", text: "а) Предъявить служебное удостоверение или идентификационный знак;\nб) При необходимости применить спецсредства;\nв) На усмотрение провести личный досмотр (по арестным статьям — ст. 16.3);\nг) Разъяснить основания задержания и права (молчание, адвокат, звонок 2 мин);\nд) Доставить в отдел МВД;\nе) Идентифицировать личность и проверить гос. службу;\nж) Реализовать права (адвокат: ответ 3 мин, приезд 7 мин; звонок 2 мин).\nХранение видеозаписи по КоАП — 72 часа (ст. 14.1 / 16.1 КоАП)." },
-      { art: "Ст. 53 УПК", title: "Основания освобождения", text: "• Не подтвердилось подозрение в совершении преступления.\n• Задержание произведено с нарушением Ст. 51 УПК.\n• Общая продолжительность задержания превысила 60 минут.\n• В случае задержания госслужащего (или при суд. контроле) время превысило 90 минут." },
-      { art: "Ст. 54 УПК", title: "Субъекты задержания", text: "В процессе имеют право участвовать только:\n1. Сотрудники, осуществляющие задержание.\n2. Дознаватели/следователи по делу.\n3. Задержанный и его Адвокат.\n4. Руководство задержанного.\n5. Работники Ген. прокуратуры и 1 сотрудник СК.\n6. Прокурор для надзора и сотрудник СУ ФСБ.\n7. Судья (при судебном контроле).\nВсе остальные обязаны отойти на 5 метров или покинуть помещение." },
-      { art: "Тайминги", title: "Временные ограничения (Регламент времени)", text: "• Ответ адвоката: 3 минуты\n• Приезд адвоката: 7 минут\n• Вызов начальства/прокурора/судьи (ответ): 10 минут\n• Приезд начальства/прокурора/судьи: 10 минут\n• Телефонный разговор: 2 минуты\n• Конфиденциальная беседа с адвокатом: до 10 минут\n• Максимальное время всего задержания: 60 минут\n• Хранение видеозаписи: УПК — 48 часов, КоАП — 72 часа" }
+      { art: "Ст. 51 УПК", title: "Основания задержания подозреваемого", text: "1. Застигнут при совершении преступления или непосредственно после.\n2. Потерпевшие или очевидцы указали на лицо.\n3. Явные следы преступления на лице, одежде, при нём или в жилище.\n4. Функциональный розыск системы видеонаблюдения.\n5. Пытался скрыться либо не установлена личность." },
+      { art: "Ст. 51.1 УПК", title: "Процедура установки личности", text: "а) Применить спецсредства;\nб) Предъявить служебное удостоверение;\nв) Уведомить о процедуре установки личности;\nд) Снять маску, головной убор или иной предмет, скрывающий личность;\nе) Проверить паспорт и фоторобот;\nж) Обыск; при обнаружении незаконного — задержание по ст. 51 и 52;\nз) Если чист — освободить.\n\nПункты можно выполнять в произвольном порядке. Не применяется к госслужащим при исполнении." },
+      { art: "Ст. 52 УПК", title: "Порядок задержания подозреваемого", text: "а) Спецсредства;\nб) Удостоверение / идентификационный знак;\nв) Обыск (на усмотрение сотрудника);\nг) Разъяснить причину и права (Миранда);\nд) Доставить в орган власти / ОВД;\nе) Идентификация личности и проверка на госслужбу;\nж) Реализация прав (звонок 2 мин; адвокат — ответ 3 мин, приезд 7 мин);\nз) Если госслужащий — вызвать прокурора, следователя СК и руководство;\nи) Следственные действия;\nк) Предъявить конкретное обвинение (пункт, часть, статья УК РО)." },
+      { art: "Ст. 53 УПК", title: "Основания освобождения", text: "1. Не подтвердилось подозрение.\n2. Нарушены требования ст. 51 УПК.\n3. Время задержания > 60 минут (для госслужащих — > 90 минут).\n4. Дальнейшее ограничение свободы невозможно по УПК." },
+      { art: "Ст. 54 УПК", title: "Субъекты задержания", text: "Участвуют только: сотрудники задержания, дознаватель/следователь, задержанный, адвокат, руководство задержанного, работники Генпрокуратуры, прокурор, сотрудник Первой службы ФСБ (надзор), следователь и ЦА СК.\nПосторонних можно потребовать отойти на 5 метров или покинуть помещение." },
+      { art: "Ст. 16 ч.5 / 44.7 УПК", title: "Хранение доказательств (72 часа)", text: "Прокурор, дознаватель, следователь обязаны хранить доказательства повода для возбуждения уголовного дела в течение 72 часов.\nВещественные доказательства без письменной отчётности хранятся 72 часа (при жалобе срок приостанавливается)." },
+      { art: "Ст. 101.1 УПК", title: "Порядок ареста", text: "Выполняется после соблюдения этапов задержания и реализации прав (в т.ч. изъятие военного билета при военных статьях). Отступление от порядка ст. 52 не является нарушением, если всё выполнено и права разъяснены до начала ареста." }
     ];
 
-    const SHORT = {
-      "Ст. 51 УПК": "Застигнут, указали очевидцы, следы преступления, ориентировка, попытка скрыться или личность не установлена.",
-      "Ст. 52 УПК": "Спецсредства → удостоверение/жетон → обыск → Миранда → КПЗ → личность → звонок 2м и адвокат 3+7м → госслужба: прокурор + руководство → обвинение.",
-      "Ст. 16.2.1 КоАП": "Удостоверение → спецсредства → досмотр → основания и права → отдел → личность → адвокат 3+7м, звонок 2м.",
-      "Ст. 53 УПК": "Не подтвердилось подозрение, нарушена ст. 51, превышено 60 мин (госслужащий — 90 мин).",
-      "Ст. 54 УПК": "Сотрудники, дознаватель, задержанный, адвокат, руководство, прокурор, СК, СУ ФСБ, судья. Остальные — на 5 м.",
-      "Тайминги": "Адвокат: 3+7м | Начальство/прокурор: 10+10м | Звонок: 2м | Задержание: 60м (гос. 90м) | Видео: УПК 48ч, КоАП 72ч.",
-      "Ст. 8.1 – 8.3": "Город: 100 | Дворы: 30 | Трасса: 100 | Магистраль: 120 км/ч.",
-      "Ст. 13.1 – 13.3": "Запрещено: нет номеров, двиг. <50%, дым, сдутая шина. Тонировка ≤40%: ст. 8.29 (5 000 / 10 000 ₽)."
-    };
+    const checklistSteps = [
+      "Спецсредства (ограничить свободу)",
+      "Предъявить удостоверение / ОПЗ",
+      "Обыск (по усмотрению сотрудника)",
+      "Разъяснить причину задержания и Миранду",
+      "Доставить в орган власти / ОВД",
+      "Установить личность и проверить госслужбу",
+      "Реализовать права (звонок 2 мин / адвокат 3+7 мин)",
+      "Для госслужащего: вызвать прокурора, СК и руководство",
+      "Следственные действия (при необходимости)",
+      "Предъявить обвинение по пункту, части, статье УК РО"
+    ];
 
-    const COPY = {};
-    let favorites = JSON.parse(localStorage.getItem('gibdd_favs')) || [];
-    let currentKoapFilter = 'all';
+    let favorites = JSON.parse(localStorage.getItem('fsb_favs_v2')) || [];
     let currentUkFilter = 'all';
-    let isCompact = false;
+    let currentKoapFilter = 'all';
+    let timerInterval = null;
 
-    function groupData(data, prefix) {
-      const grouped = {};
-      data.forEach(item => {
-        const match = item.art.match(/^([\d.]+)(?:\s+ч\.(\d+))?/);
-        const baseArt = match ? match[1] : item.art;
-        const part = match && match[2] ? `ч.${match[2]}` : '';
-        const id = `${prefix}-${baseArt}`;
-        if (!grouped[id]) grouped[id] = { id, baseArt, type: prefix, parts: [] };
-        grouped[id].parts.push({ ...item, part });
-      });
-      return Object.values(grouped);
+    function toast(msg) {
+      const el = document.getElementById('toast');
+      document.getElementById('toastText').innerText = msg;
+      el.classList.remove('hidden');
+      setTimeout(() => el.classList.add('hidden'), 1800);
     }
 
-    const koapGrouped = groupData(rawKoapData, 'koap');
-    const ukGrouped = groupData(rawUkData, 'uk');
-    const pddMapped = rawPddData.map((x, i) => ({ ...x, id: `pdd-${i}`, type: 'pdd' }));
-    const upkMapped = rawUpkData.map((x, i) => ({ ...x, id: `upk-${i}`, type: 'upk' }));
-    const memoMapped = rawMemoData.map((x, i) => ({ ...x, id: `memo-${i}`, type: 'memo' }));
-
-    function escapeRegExp(s) {
-      return s.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+    function copyText(text) {
+      navigator.clipboard.writeText(text).then(() => toast('Скопировано в буфер'));
     }
 
-    function highlightText(text, query) {
-      if (!query || !query.trim()) return text;
-      const words = query.trim().split(/\s+/).filter(w => w.length >= 2);
-      if (!words.length) return text;
-      const regex = new RegExp(`(${words.map(escapeRegExp).join('|')})`, 'gi');
-      return String(text).replace(regex, '<mark>$1</mark>');
+    function copyById(id) {
+      copyText(document.getElementById(id).innerText);
+    }
+
+    function startTimer(label, seconds) {
+      stopTimer();
+      let left = seconds;
+      document.getElementById('timerLabel').innerText = label;
+      document.getElementById('timerDisplay').classList.remove('hidden');
+      const upd = () => {
+        const m = String(Math.floor(left / 60)).padStart(2, '0');
+        const s = String(left % 60).padStart(2, '0');
+        document.getElementById('timerTime').innerText = `${m}:${s}`;
+        if (left <= 0) {
+          stopTimer();
+          toast(`Время вышло: ${label}`);
+        }
+        left--;
+      };
+      upd();
+      timerInterval = setInterval(upd, 1000);
+    }
+
+    function stopTimer() {
+      if (timerInterval) clearInterval(timerInterval);
+      timerInterval = null;
+      document.getElementById('timerDisplay').classList.add('hidden');
+    }
+
+    function jurBadge(jur) {
+      if (!jur) return '';
+      if (jur === 'Ф') return '<span class="text-[10px] font-bold px-1.5 py-0.5 rounded bg-purple-900/60 text-purple-300 border border-purple-700/70">[Ф]</span>';
+      if (jur === 'Р/Ф') return '<span class="text-[10px] font-bold px-1.5 py-0.5 rounded bg-sky-900/60 text-sky-300 border border-sky-700/70">[Р/Ф]</span>';
+      if (jur === 'В') return '<span class="text-[10px] font-bold px-1.5 py-0.5 rounded bg-emerald-900/60 text-emerald-300 border border-emerald-700/70">[В]</span>';
+      if (jur === 'Р/Ф/В') return '<span class="text-[10px] font-bold px-1.5 py-0.5 rounded bg-amber-900/60 text-amber-300 border border-amber-700/70">[Р/Ф/В]</span>';
+      return '<span class="text-[10px] font-bold px-1.5 py-0.5 rounded bg-zinc-800 text-zinc-300 border border-zinc-600">[Р]</span>';
     }
 
     function renderStars(starStr) {
       if (!starStr || starStr === '—') return '';
       const count = (starStr.match(/★/g) || []).length;
-      return `<div class="flex gap-[1px] bg-slate-950/70 px-1.5 py-0.5 rounded border border-amber-900/30">${'<i class="fa-solid fa-star text-amber-400 text-[10px]"></i>'.repeat(count)}</div>`;
+      if (!count) return '';
+      let html = '';
+      for (let i = 0; i < count; i++) html += '<i class="fa-solid fa-star text-amber-500 text-[10px]"></i>';
+      return `<div class="flex gap-[1px] bg-black/60 px-1.5 py-0.5 rounded border border-amber-900/40">${html}</div>`;
     }
 
-    function renderSud() {
-      return `<span class="w-2.5 h-2.5 rounded-full bg-red-600 border border-red-400 ml-1 shadow-[0_0_6px_rgba(220,38,38,0.9)]" title="Судимость"></span>`;
-    }
-
-    function buildCard(item, query = '') {
+    function buildCard(item) {
       const isFav = favorites.includes(item.id);
-      const copyPayload = item.type === 'uk' || item.type === 'koap'
-        ? `${item.type.toUpperCase()} РО ст. ${item.baseArt}: ` + item.parts.map(p => `${p.part ? p.part + ' ' : ''}${p.title} (${p.pen || ''}${p.fine ? ' / ' + p.fine + ' ₽' : ''})`).join('; ')
-        : item.type === 'memo'
-          ? `ПДД ${item.art} — ${item.desc} → ${item.koap}`
-          : `${item.art} — ${item.title}: ${item.text || ''}`;
+      const copyPayload = `${item.art ? item.art + ' — ' : ''}${item.title}${item.pen ? ' (' + item.pen + ')' : ''}`.replace(/'/g, "\\'");
 
-      COPY[item.id] = copyPayload;
-      const topBtns = `
-        <div class="absolute top-3 right-3 flex items-center gap-2">
-          <button onclick="copyString(COPY['${item.id}'])" class="text-slate-500 hover:text-blue-400 text-sm transition" title="Копировать">
-            <i class="fa-regular fa-copy"></i>
-          </button>
-          <button onclick="toggleFav('${item.id}')" class="fav-btn text-base transition ${isFav ? 'active text-yellow-400' : 'text-slate-600 hover:text-slate-400'}" title="В избранное">
-            <i class="fa-solid fa-star"></i>
-          </button>
-        </div>`;
-
-      if (item.type === 'memo') {
+      if (item.type === 'action' || item.type === 'upk') {
+        const badgeClass = item.type === 'action' ? 'bg-amber-900/50 text-amber-300 border-amber-700/70' : 'bg-red-900/50 text-red-300 border-red-700/70';
         return `
-          <div class="bg-slate-800/80 border border-cyan-800/60 p-4 rounded-xl relative hover:border-cyan-400 transition flex flex-col shadow-sm">
-            ${topBtns}
-            <div class="mb-2 pr-12">
-              <span class="badge text-xs font-bold px-2 py-0.5 rounded border bg-cyan-950 text-cyan-300 border-cyan-700">ПДД ⇄ КоАП | ${highlightText(item.art, query)}</span>
+          <div class="bg-zinc-900/90 border border-zinc-800 p-4 rounded-xl relative hover:border-amber-600/50 transition flex flex-col">
+            <div class="absolute top-3 right-3 flex items-center gap-2">
+              <button onclick="copyText('${copyPayload}')" class="text-zinc-500 hover:text-amber-400 text-sm" title="Копировать"><i class="fa-solid fa-copy"></i></button>
+              <button onclick="toggleFav('${item.id}')" class="fav-btn text-base transition ${isFav ? 'active text-amber-400' : 'text-zinc-600 hover:text-zinc-400'}"><i class="fa-solid fa-star"></i></button>
             </div>
-            <p class="text-[11px] text-slate-400 mb-1">${highlightText(item.chTitle, query)}</p>
-            <h3 class="text-sm font-bold text-slate-100 mb-2">${highlightText(item.desc, query)}</h3>
-            <div class="mt-auto pt-2 border-t border-slate-700/60 text-xs text-rose-300 font-medium">
-              <i class="fa-solid fa-scale-balanced mr-1 text-cyan-400"></i>${highlightText(item.koap, query)}
-            </div>
-          </div>`;
-      }
-
-      if (item.type === 'pdd') {
-        return `
-          <div class="bg-slate-800/80 border border-slate-700/80 p-4 rounded-xl relative hover:border-emerald-500/60 transition flex flex-col shadow-sm">
-            ${topBtns}
-            <div class="mb-2 pr-12">
-              <span class="badge text-xs font-bold px-2 py-0.5 rounded border bg-emerald-950 text-emerald-300 border-emerald-700">ПоПДД | ${highlightText(item.art, query)}</span>
-            </div>
-            <h3 class="text-sm font-bold text-white mb-2">${highlightText(item.title, query)}</h3>
-            <p class="text-xs text-slate-300 leading-relaxed whitespace-pre-line">${highlightText((isCompact && SHORT[item.art]) || item.text, query)}</p>
-          </div>`;
-      }
-
-      if (item.type === 'upk') {
-        return `
-          <div class="bg-slate-800/80 border border-slate-700/80 p-4 rounded-xl relative hover:border-red-500/60 transition flex flex-col shadow-sm">
-            ${topBtns}
-            <div class="mb-2 pr-12">
-              <span class="badge text-xs font-bold px-2 py-0.5 rounded border bg-red-950 text-red-300 border-red-700">${highlightText(item.art, query)}</span>
-            </div>
-            <h3 class="text-sm font-bold text-white mb-2">${highlightText(item.title, query)}</h3>
-            <p class="text-xs text-slate-300 leading-relaxed whitespace-pre-line">${highlightText((isCompact && SHORT[item.art]) || item.text, query)}</p>
+            <div class="mb-2.5"><span class="text-xs font-bold px-2 py-0.5 rounded border ${badgeClass}">${item.art}</span></div>
+            <h3 class="text-sm font-bold text-white mb-2 pr-12">${item.title}</h3>
+            <p class="text-xs text-zinc-300 leading-relaxed whitespace-pre-line">${item.text}</p>
           </div>`;
       }
 
       const isUk = item.type === 'uk';
-      const badgeClass = isUk
-        ? 'bg-amber-950 text-amber-300 border-amber-700/70'
-        : 'bg-blue-950 text-blue-300 border-blue-700/70';
-
-      const partsHtml = item.parts.map(p => `
-        <div class="border-t border-slate-700/60 pt-2 mt-2 first:border-0 first:pt-0 first:mt-0">
-          <div class="flex justify-between items-start gap-2">
-            <div class="text-sm text-slate-200 leading-snug">
-              ${p.part ? `<span class="${isUk ? 'text-amber-400' : 'text-blue-400'} font-bold mr-1">${p.part}</span>` : ''}${highlightText(p.title, query)}
-            </div>
-            <div class="flex items-center shrink-0">${renderStars(p.star)}${p.sud ? renderSud() : ''}</div>
-          </div>
-          <div class="flex justify-between text-[11px] mt-1 font-medium">
-            <span class="text-emerald-400">${p.pen || p.fine ? (p.pen || '') + (p.pen && p.fine ? ' / Штраф: ' : '') + (p.fine ? p.fine + ' ₽' : '') : ''}</span>
-            <span class="text-red-400">${p.arr ? `<i class="fa-solid fa-lock mr-1 opacity-70"></i>${p.arr}` : ''}</span>
-          </div>
-        </div>`).join('');
+      const borderColor = isUk ? 'hover:border-red-700/70' : 'hover:border-blue-700/70';
+      const badgeColor = isUk ? 'bg-red-950/80 text-red-300 border-red-800/70' : 'bg-blue-950/80 text-blue-300 border-blue-800/70';
 
       return `
-        <div class="bg-slate-800/80 border border-slate-700/80 p-4 rounded-xl relative hover:border-${isUk ? 'amber' : 'blue'}-500/60 transition flex flex-col shadow-sm">
-          ${topBtns}
-          <div class="mb-2.5 pr-12">
-            <span class="badge text-xs font-bold px-2 py-0.5 rounded border ${badgeClass}">${isUk ? 'УК РО' : 'КоАП РО'} | Ст. ${highlightText(item.baseArt, query)}</span>
+        <div class="bg-zinc-900/90 border border-zinc-800 p-4 rounded-xl relative ${borderColor} transition flex flex-col">
+          <div class="absolute top-3 right-3 flex items-center gap-2">
+            <button onclick="copyText('${copyPayload}')" class="text-zinc-500 hover:text-amber-400 text-sm" title="Копировать"><i class="fa-solid fa-copy"></i></button>
+            <button onclick="toggleFav('${item.id}')" class="fav-btn text-base transition ${isFav ? 'active text-amber-400' : 'text-zinc-600 hover:text-zinc-400'}"><i class="fa-solid fa-star"></i></button>
           </div>
-          <div class="space-y-1">${partsHtml}</div>
+          <div class="flex flex-wrap items-center gap-1.5 mb-2.5 pr-12">
+            <span class="text-xs font-bold px-2 py-0.5 rounded border ${badgeColor}">${isUk ? 'УК' : 'КоАП'} ${item.art}</span>
+            ${isUk ? jurBadge(item.jur) : ''}
+            ${item.sud ? '<span class="w-2.5 h-2.5 rounded-full bg-red-600 border border-red-400" title="Судимость (ст. 68 УК)"></span>' : ''}
+          </div>
+          <div class="text-sm text-zinc-100 leading-snug mb-2">${item.title}</div>
+          <div class="mt-auto pt-2 border-t border-zinc-800 flex justify-between items-center text-[11px] font-medium gap-2">
+            <span class="text-emerald-400">${item.pen || ''}${item.fine ? ' • ' + item.fine + ' ₽' : ''}</span>
+            <div class="flex items-center gap-1.5 shrink-0">
+              ${item.arr ? `<span class="text-red-400"><i class="fa-solid fa-lock mr-0.5"></i>арест</span>` : ''}
+              ${isUk ? renderStars(item.star) : ''}
+            </div>
+          </div>
         </div>`;
     }
 
-    function filterMemoTable() {
-      const query = document.getElementById('memoSearchInput').value;
-      const chFilter = document.getElementById('memoChapterSelect').value;
-      const tbody = document.getElementById('memoTableBody');
-      const noRes = document.getElementById('memoNoResults');
-
-      let html = '';
-      let lastCh = '';
-      let count = 0;
-
-      rawMemoData.forEach((row, i) => {
-        if (chFilter !== 'all' && row.ch !== chFilter) return;
-        const fullRowText = `${row.chTitle} ${row.art} ${row.desc} ${row.koap}`;
-        if (!smartMatch(fullRowText, query)) return;
-
-        if (row.ch !== lastCh) {
-          html += `<tr class="bg-slate-900/90"><td colspan="4" class="py-2.5 px-4 font-bold text-cyan-400 text-xs uppercase tracking-wider">${row.chTitle}</td></tr>`;
-          lastCh = row.ch;
-        }
-
-        COPY[`memo-row-${i}`] = `ПДД ${row.art} — ${row.desc} → ${row.koap}`;
-        html += `
-          <tr class="hover:bg-slate-700/30 transition">
-            <td class="py-3 px-4 font-bold text-white whitespace-nowrap">${highlightText(row.art, query)}</td>
-            <td class="py-3 px-4 text-slate-200">${highlightText(row.desc, query)}</td>
-            <td class="py-3 px-4 text-rose-300 font-medium">${highlightText(row.koap, query)}</td>
-            <td class="py-3 px-2 text-right">
-              <button onclick="copyString(COPY['memo-row-${i}'])" class="text-slate-500 hover:text-cyan-400 transition" title="Копировать строку"><i class="fa-regular fa-copy"></i></button>
-            </td>
-          </tr>`;
-        count++;
-      });
-
-      tbody.innerHTML = html;
-      noRes.classList.toggle('hidden', count > 0);
-    }
-
-    function setKoapFilter(f) {
-      currentKoapFilter = f;
-      document.querySelectorAll('.koap-filter-btn').forEach(btn => {
-        btn.classList.toggle('on', btn.dataset.koapFilter === f);
-      });
-      renderKoap();
-    }
-
-    function renderKoap() {
-      const filtered = koapGrouped.filter(item => {
-        if (currentKoapFilter === 'all') return true;
-        if (currentKoapFilter === 'pdd') return item.baseArt.startsWith('8.');
-        if (currentKoapFilter === 'evac') return item.baseArt === '16.5' || item.parts.some(p => (p.pen || '').toLowerCase().includes('эвакуация'));
-        if (currentKoapFilter === 'depr') return item.parts.some(p => (p.pen || '').toLowerCase().includes('лишение'));
-        if (currentKoapFilter === 'arrest') return item.parts.some(p => p.arr);
-        return true;
-      });
-      document.getElementById('koapGrid').innerHTML = filtered.map(c => buildCard(c)).join('');
-    }
+    const ukMapped = rawUkData.map((x, i) => ({ ...x, id: `uk-${i}`, type: 'uk' }));
+    const koapMapped = rawKoapData.map((x, i) => ({ ...x, id: `koap-${i}`, type: 'koap' }));
+    const actionsMapped = rawActionsData.map((x, i) => ({ ...x, id: `act-${i}`, type: 'action' }));
+    const upkMapped = rawUpkData.map((x, i) => ({ ...x, id: `upk-${i}`, type: 'upk' }));
+    const allItems = [...ukMapped, ...koapMapped, ...actionsMapped, ...upkMapped];
 
     function setUkFilter(f) {
       currentUkFilter = f;
-      document.querySelectorAll('.uk-filter-btn').forEach(btn => {
-        btn.classList.toggle('on', btn.dataset.ukFilter === f);
+      document.querySelectorAll('.ukf-btn').forEach(b => {
+        b.classList.remove('bg-red-800', 'text-white', 'border-red-700');
+        b.classList.add('bg-zinc-900', 'text-zinc-300', 'border-zinc-700');
       });
+      const active = document.getElementById(`ukf-${f}`);
+      if (active) {
+        active.classList.add('bg-red-800', 'text-white', 'border-red-700');
+        active.classList.remove('bg-zinc-900', 'text-zinc-300', 'border-zinc-700');
+      }
       renderUk();
     }
 
     function renderUk() {
-      const filtered = ukGrouped.filter(item => {
-        if (currentUkFilter === 'all') return true;
-        if (currentUkFilter === 'sud') return item.parts.some(p => p.sud);
-        if (currentUkFilter === 'bail') return item.parts.some(p => !p.sud && p.star && p.star !== '—');
-        if (currentUkFilter === 'fine') return item.parts.some(p => p.fine);
-        return true;
-      });
-      document.getElementById('ukGrid').innerHTML = filtered.map(c => buildCard(c)).join('');
+      let list = ukMapped;
+      if (currentUkFilter === 'fsb') list = ukMapped.filter(x => x.jur === 'Ф' || x.jur === 'Р/Ф' || x.jur === 'Р/Ф/В');
+      if (currentUkFilter === 'F') list = ukMapped.filter(x => x.jur === 'Ф');
+      if (currentUkFilter === 'RF') list = ukMapped.filter(x => x.jur === 'Р/Ф' || x.jur === 'Р/Ф/В');
+      if (currentUkFilter === 'V') list = ukMapped.filter(x => x.jur === 'В' || x.jur === 'Р/Ф/В');
+      if (currentUkFilter === 'sud') list = ukMapped.filter(x => x.sud);
+      if (currentUkFilter === 'bail') list = ukMapped.filter(x => !x.sud && x.star);
+      document.getElementById('ukGrid').innerHTML = list.map(buildCard).join('');
     }
 
-    function renderFavorites() {
-      const allData = [...memoMapped, ...koapGrouped, ...ukGrouped, ...pddMapped, ...upkMapped];
-      const favsData = allData.filter(i => favorites.includes(i.id));
-      document.getElementById('favoritesGrid').innerHTML = favsData.map(c => buildCard(c)).join('');
-      document.getElementById('favoritesEmpty').classList.toggle('hidden', favsData.length > 0);
+    function setKoapFilter(f) {
+      currentKoapFilter = f;
+      document.querySelectorAll('.kf-btn').forEach(b => {
+        b.classList.remove('bg-blue-800', 'text-white', 'border-blue-700');
+        b.classList.add('bg-zinc-900', 'text-zinc-300', 'border-zinc-700');
+      });
+      const active = document.getElementById(`kf-${f}`);
+      if (active) {
+        active.classList.add('bg-blue-800', 'text-white', 'border-blue-700');
+        active.classList.remove('bg-zinc-900', 'text-zinc-300', 'border-zinc-700');
+      }
+      renderKoap();
+    }
+
+    function renderKoap() {
+      let list = koapMapped;
+      if (currentKoapFilter === 'pdd') list = koapMapped.filter(x => x.cat === 'pdd');
+      if (currentKoapFilter === 'nonpdd') list = koapMapped.filter(x => x.cat === 'nonpdd');
+      if (currentKoapFilter === 'arrest') list = koapMapped.filter(x => x.arr === 'да');
+      document.getElementById('koapGrid').innerHTML = list.map(buildCard).join('');
+    }
+
+    function renderChecklist() {
+      document.getElementById('checklist').innerHTML = checklistSteps.map((s, i) => `
+        <label class="flex items-center gap-2.5 p-2 rounded-lg bg-black/40 border border-zinc-800 cursor-pointer hover:border-amber-600/50 transition">
+          <input type="checkbox" id="chk-${i}" class="accent-red-700 w-4 h-4">
+          <span>${s}</span>
+        </label>`).join('');
+    }
+
+    function resetChecklist() {
+      checklistSteps.forEach((_, i) => {
+        const el = document.getElementById(`chk-${i}`);
+        if (el) el.checked = false;
+      });
     }
 
     function renderAll() {
-      document.getElementById('pddGrid').innerHTML = pddMapped.map(c => buildCard(c)).join('');
-      document.getElementById('upkGrid').innerHTML = upkMapped.map(c => buildCard(c)).join('');
-      filterMemoTable();
-      renderKoap();
+      document.getElementById('actionsGrid').innerHTML = actionsMapped.map(buildCard).join('');
+      document.getElementById('upkGrid').innerHTML = upkMapped.map(buildCard).join('');
       renderUk();
-      renderFavorites();
+      renderKoap();
+      const favs = allItems.filter(x => favorites.includes(x.id));
+      document.getElementById('favoritesGrid').innerHTML = favs.map(buildCard).join('');
+      document.getElementById('favoritesEmpty').classList.toggle('hidden', favs.length > 0);
       performGlobalSearch();
     }
 
     function performGlobalSearch() {
-      const query = document.getElementById('globalSearch').value;
-      const clearBtn = document.getElementById('clearSearchBtn');
-      const resultsBox = document.getElementById('globalSearchResults');
+      const q = document.getElementById('globalSearch').value.trim().toLowerCase();
+      document.getElementById('clearSearchBtn').classList.toggle('hidden', !q);
+      const resBox = document.getElementById('globalSearchResults');
       const emptyBox = document.getElementById('globalSearchEmpty');
-      const favSection = document.getElementById('favoritesSection');
-
-      clearBtn.classList.toggle('hidden', !query.trim());
-      if (!query.trim()) {
-        resultsBox.classList.add('hidden');
+      const favSec = document.getElementById('favoritesSection');
+      if (!q) {
+        resBox.classList.add('hidden');
         emptyBox.classList.add('hidden');
-        favSection.classList.remove('hidden');
+        favSec.classList.remove('hidden');
         return;
       }
-
-      favSection.classList.add('hidden');
-      const allData = [...memoMapped, ...koapGrouped, ...ukGrouped, ...pddMapped, ...upkMapped];
-      const filtered = allData.filter(item => {
-        if (item.type === 'memo') return smartMatch(`${item.art} ${item.chTitle} ${item.desc} ${item.koap}`, query);
-        if (item.type === 'pdd' || item.type === 'upk') return smartMatch(`${item.art} ${item.title} ${item.text}`, query);
-        const textOther = `${item.baseArt} ` + item.parts.map(p => `${p.art} ${p.title} ${p.pen || ''} ${p.fine || ''}`).join(' ');
-        return smartMatch(textOther, query);
+      favSec.classList.add('hidden');
+      const words = q.split(/\s+/);
+      const found = allItems.filter(item => {
+        const hay = `${item.art || ''} ${item.title || ''} ${item.text || ''} ${item.jur || ''}`.toLowerCase();
+        return words.every(w => hay.includes(w));
       });
-
-      if (filtered.length > 0) {
-        resultsBox.innerHTML = filtered.map(c => buildCard(c, query)).join('');
-        resultsBox.classList.remove('hidden');
+      if (found.length) {
+        resBox.innerHTML = found.map(buildCard).join('');
+        resBox.classList.remove('hidden');
         emptyBox.classList.add('hidden');
       } else {
-        resultsBox.classList.add('hidden');
+        resBox.classList.add('hidden');
         emptyBox.classList.remove('hidden');
       }
     }
 
-    function quickSearch(text) {
-      switchTab('main');
-      document.getElementById('globalSearch').value = text;
+    function quickSearch(val) {
+      document.getElementById('globalSearch').value = val;
       performGlobalSearch();
     }
 
@@ -803,55 +685,35 @@
 
     function toggleFav(id) {
       favorites = favorites.includes(id) ? favorites.filter(f => f !== id) : [...favorites, id];
-      localStorage.setItem('gibdd_favs', JSON.stringify(favorites));
+      localStorage.setItem('fsb_favs_v2', JSON.stringify(favorites));
       renderAll();
     }
 
     function switchTab(tabId) {
       document.querySelectorAll('.tab-content').forEach(el => { el.classList.add('hidden'); el.classList.remove('block'); });
-      document.querySelectorAll('.tab-btn').forEach(btn => { btn.classList.remove('bg-blue-600', 'text-white'); btn.classList.add('text-slate-300'); });
+      document.querySelectorAll('.tab-btn').forEach(btn => { btn.classList.remove('bg-red-800', 'text-white'); btn.classList.add('text-zinc-300'); });
       document.getElementById(`content-${tabId}`).classList.remove('hidden');
       document.getElementById(`content-${tabId}`).classList.add('block');
-      const btn = document.getElementById(`tab-${tabId}`);
-      if (btn) { btn.classList.add('bg-blue-600', 'text-white'); btn.classList.remove('text-slate-300'); }
+      const active = document.getElementById(`tab-${tabId}`);
+      if (active) {
+        active.classList.add('bg-red-800', 'text-white');
+        active.classList.remove('text-zinc-300');
+      }
     }
-
-    function toggleCompactMode() {
-      isCompact = !isCompact;
-      document.getElementById('compactBtn').classList.toggle('on', isCompact);
-      renderAll();
-    }
-
-    function showToast(msg) {
-      const t = document.getElementById('toast');
-      document.getElementById('toastText').textContent = msg;
-      t.classList.remove('hidden');
-      clearTimeout(window._toastTimer);
-      window._toastTimer = setTimeout(() => t.classList.add('hidden'), 1800);
-    }
-
-    function copyString(text) {
-      navigator.clipboard.writeText(text).then(() => showToast('Скопировано в буфер обмена'));
-    }
-
-    function copyById(id) {
-      copyString(document.getElementById(id).innerText);
-    }
-
-    window.addEventListener('scroll', () => {
-      document.getElementById('scrollTopBtn').classList.toggle('hidden', window.scrollY < 350);
-    });
 
     document.addEventListener('keydown', e => {
       if ((e.key === '/' && document.activeElement.tagName !== 'INPUT') || (e.ctrlKey && e.key.toLowerCase() === 'k')) {
         e.preventDefault();
         switchTab('main');
         document.getElementById('globalSearch').focus();
-      } else if (e.key === 'Escape') {
+      }
+      if (e.key === 'Escape') {
         clearGlobalSearch();
+        document.getElementById('globalSearch').blur();
       }
     });
 
+    renderChecklist();
     renderAll();
   </script>
 </body>
